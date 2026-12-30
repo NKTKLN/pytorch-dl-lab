@@ -5,6 +5,7 @@ from typing import Any
 
 import pandas as pd
 import torch
+import torch.distributed as dist
 import typer
 from flint import (
     ClassPredictor,
@@ -41,28 +42,47 @@ from dl_roadmap.utils import save_full_model
 
 def _generate_datasets(
     config: dict[str, Any],
+    run: DistributedRun,
 ) -> tuple[Dataset[Any], Dataset[Any]]:
     """Load Fashion-MNIST (downloading it if needed) into train/val datasets.
 
+    Only the main worker downloads; the others wait for it and then load the
+    shared files, avoiding concurrent writes to the same archive.
+
     Args:
         config: Data section of the experiment config with keys: root.
+        run: Distributed context for this worker.
 
     Returns:
         Tuple of (train_dataset, val_dataset).
     """
     root = config.get("root", "data/raw")
 
-    logger.info(f"Loading Fashion-MNIST from '{root}'")
+    if run.is_main:
+        logger.info(f"Loading Fashion-MNIST from '{root}'")
 
     transform = transforms.ToTensor()
-    train_dataset = datasets.FashionMNIST(
-        root=root, train=True, download=True, transform=transform
-    )
-    val_dataset = datasets.FashionMNIST(
-        root=root, train=False, download=True, transform=transform
-    )
+    if run.is_main:
+        train_dataset = datasets.FashionMNIST(
+            root=root, train=True, download=True, transform=transform
+        )
+        val_dataset = datasets.FashionMNIST(
+            root=root, train=False, download=True, transform=transform
+        )
+    if run.world_size > 1:
+        dist.barrier()
+    if not run.is_main:
+        train_dataset = datasets.FashionMNIST(
+            root=root, train=True, download=False, transform=transform
+        )
+        val_dataset = datasets.FashionMNIST(
+            root=root, train=False, download=False, transform=transform
+        )
 
-    logger.info(f"Dataset split: train={len(train_dataset)}, val={len(val_dataset)}")
+    if run.is_main:
+        logger.info(
+            f"Dataset split: train={len(train_dataset)}, val={len(val_dataset)}"
+        )
 
     return train_dataset, val_dataset
 
@@ -253,7 +273,7 @@ def main(
     with distributed(DistributedConfig(strategy="auto")) as run:
         seed_everything(seed)
 
-        train_dataset, val_dataset = _generate_datasets(data_config)
+        train_dataset, val_dataset = _generate_datasets(data_config, run)
 
         model, trainer, history, parameters = _run_training(
             run,
