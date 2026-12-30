@@ -1,8 +1,7 @@
 """Synthetic linear regression dataset generation utilities."""
 
 import torch
-
-from dl_roadmap.data.train_test_split import train_test_split
+from flint.data import train_test_split
 
 
 def make_synthetic_regression_dataset(

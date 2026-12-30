@@ -1,7 +1,8 @@
 # PyTorch DL Lab 🧪
 
 [![Python](https://img.shields.io/badge/Python-3.13+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.11+-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.13+-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![FLINT](https://img.shields.io/badge/training-flint--torch-0A9EDC)](https://github.com/NKTKLN/flint)
 [![Jupyter](https://img.shields.io/badge/Jupyter-notebooks-F37626?logo=jupyter&logoColor=white)](https://jupyter.org/)
 [![uv](https://img.shields.io/badge/uv-managed-DE5FE9?logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
 [![Ruff](https://img.shields.io/badge/linting-ruff-D7FF64?logo=ruff&logoColor=black)](https://docs.astral.sh/ruff/)
@@ -36,8 +37,11 @@ training loop and text generation.
 - a Transformer encoder-decoder for abstractive summarization;
 - Optuna experiments for tuning the summarizer.
 
-The later chapters reuse code from `src/dl_roadmap/`, so the repository also
-contains a small training framework rather than only isolated notebooks.
+The later chapters reuse code from `src/dl_roadmap/`. The training loop,
+schedules, checkpoints, metrics, losses, plots and general utilities come from
+the [FLINT](https://github.com/NKTKLN/flint) library (`flint-torch`), which is
+installed as a dependency. This repository keeps only the learning material:
+models, layers, chapter data helpers and CLI entry points on top of FLINT.
 
 ## 🧱 Built from scratch
 
@@ -46,18 +50,12 @@ The main reusable pieces include:
 - multi-head and Bahdanau attention;
 - sinusoidal positional encoding;
 - pre-norm Transformer encoder and decoder blocks;
-- beam search with length, repetition and no-repeat n-gram penalties;
-- a trainer with gradient accumulation, mixed precision, gradient clipping,
-  checkpoints and early stopping that can restore the best weights; a run is
-  counted in epochs, optimizer steps or a token budget;
-- learning-rate schedules that advance per optimizer step or per interval,
-  with a linear warmup ahead of them;
-- helpers for metrics, losses, visualizations and model checkpoints.
+- chapter models and datasets.
 
 Attention is assembled from four `nn.Linear` projections, a mask and a softmax.
-`nn.Transformer` and `nn.MultiheadAttention` are not used anywhere in `src`, and
-the training loop is a class in this repository rather than a framework call.
-The recurrent chapters use `nn.RNN`, `nn.LSTM` and `nn.GRU` on purpose: those
+`nn.Transformer` and `nn.MultiheadAttention` are not used anywhere in `src`.
+Training, beam search and distributed execution are delegated to FLINT. The
+recurrent chapters use `nn.RNN`, `nn.LSTM` and `nn.GRU` on purpose: those
 chapters are about the sequence-to-sequence structure, not the cell.
 
 PyTorch handles tensors, automatic differentiation and low-level operations.
@@ -124,32 +122,38 @@ model instead of training again:
 uv run python -m dl_roadmap.chapters.fashion_cnn.train --skip-training
 ```
 
+All three training entry points use FLINT's automatic multi-GPU system
+(`flint.distributed` with `strategy="auto"`). A plain Python run uses one CPU or
+one CUDA device and picks DDP, HSDP or FSDP2 automatically when launched with
+`torchrun`:
+
+```sh
+uv run torchrun --standalone --nproc-per-node=2 -m dl_roadmap.chapters.mnist_mlp.train
+```
+
 Long-running jobs can optionally send a Telegram notification when training
 finishes or fails. Copy `.env.example` to `.env` and provide
 `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` to enable it.
 
 ## 🧪 Tests
 
-The training engine has its own test suite in `tests/trainer/`. It runs on the
-CPU in about ten seconds:
+The repository keeps small CPU smoke tests for the models, data helpers and
+FLINT integration in `tests/`:
 
 ```sh
 task test
 ```
 
-Besides the usual unit checks, it pins down what a training loop gets wrong
-silently: gradients accumulated over several micro-batches match one large
-batch, for both mean-reduced and token-summed losses; resuming from a saved
-state reproduces an uninterrupted run exactly; and early stopping puts the best
-weights back even when a callback raises.
+The trainer, distributed execution and optimizer internals are tested in the
+[FLINT](https://github.com/NKTKLN/flint) repository itself.
 
 GitHub Actions runs `task ci-frozen` (lint, type check, tests and the package
 build against the dependencies locked in `uv.lock`) on every push and pull
 request to `develop` and `main`.
 
 `task test-cov` enforces the 90% coverage gate from `pyproject.toml`, measured
-over the whole `dl_roadmap` package. Only the engine has tests so far, so that
-gate does not pass yet, which is why CI runs `task test` instead.
+over the whole `dl_roadmap` package. The smoke tests do not reach that gate, so
+CI runs `task test` instead.
 
 ## 🛠️ Useful commands
 
@@ -175,8 +179,8 @@ Run `task --list` to see every available command.
 ├── notebooks/      # Ten learning chapters and a notebook template
 ├── experiments/    # Hyperparameter-search experiments
 ├── configs/        # YAML configuration for CLI training
-├── src/dl_roadmap/ # Models, layers, training engine and utilities
-├── tests/          # Tests for the training engine
+├── src/dl_roadmap/ # Models, layers and chapter code on top of FLINT
+├── tests/          # Smoke tests for models, data helpers and FLINT integration
 ├── data/            # Downloaded and example datasets
 └── reports/figures/ # Generated plots
 ```

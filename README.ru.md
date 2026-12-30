@@ -1,7 +1,8 @@
 # PyTorch DL Lab 🧪
 
 [![Python](https://img.shields.io/badge/Python-3.13+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.11+-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.13+-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![FLINT](https://img.shields.io/badge/training-flint--torch-0A9EDC)](https://github.com/NKTKLN/flint)
 [![Jupyter](https://img.shields.io/badge/Jupyter-notebooks-F37626?logo=jupyter&logoColor=white)](https://jupyter.org/)
 [![uv](https://img.shields.io/badge/uv-managed-DE5FE9?logo=uv&logoColor=white)](https://docs.astral.sh/uv/)
 [![Ruff](https://img.shields.io/badge/linting-ruff-D7FF64?logo=ruff&logoColor=black)](https://docs.astral.sh/ruff/)
@@ -35,8 +36,11 @@
 - Transformer encoder-decoder для абстрактивной суммаризации;
 - эксперименты с Optuna для настройки суммаризатора.
 
-Поздние главы переиспользуют код из `src/dl_roadmap/`, поэтому внутри есть не
-только отдельные ноутбуки, но и небольшой общий движок обучения.
+Поздние главы переиспользуют код из `src/dl_roadmap/`. Цикл обучения,
+расписания, чекпоинты, метрики, лоссы, графики и общие утилиты берутся из
+библиотеки [FLINT](https://github.com/NKTKLN/flint) (`flint-torch`), которая
+установлена зависимостью. В репозитории остаётся учебная часть: модели, слои,
+помощники глав для данных и CLI-точки входа поверх FLINT.
 
 ## 🧱 Написано с нуля
 
@@ -45,17 +49,11 @@
 - multi-head attention и Bahdanau attention;
 - синусоидальное позиционное кодирование;
 - pre-norm блоки энкодера и декодера Transformer;
-- beam search со штрафами за длину, повторы и повторяющиеся n-граммы;
-- тренировочный движок: накопление градиента, mixed precision, обрезка
-  градиентов, чекпоинты, early stopping с возвратом лучших весов; обучение
-  отмеряется эпохами, шагами оптимизатора или бюджетом токенов;
-- расписания learning rate, которые шагают на каждом шаге оптимизатора или
-  на каждом интервале, с линейным прогревом перед ними;
-- вспомогательные функции для метрик, лоссов, графиков и сохранения моделей.
+- модели и датасеты глав.
 
 Механизм внимания собран руками: четыре линейные проекции, маска и softmax.
-`nn.Transformer` и `nn.MultiheadAttention` нигде в `src` не используются,
-тренировочный цикл тоже написан здесь, а не взят у фреймворка.
+`nn.Transformer` и `nn.MultiheadAttention` нигде в `src` не используются.
+Обучение, beam search и распределённый запуск делегированы FLINT.
 
 В рекуррентных главах `nn.RNN`, `nn.LSTM` и `nn.GRU` взяты готовыми намеренно:
 там предмет — устройство seq2seq, а не внутренности ячейки.
@@ -125,33 +123,38 @@ task train:cnn     # CNN на Fashion-MNIST
 uv run python -m dl_roadmap.chapters.fashion_cnn.train --skip-training
 ```
 
+Все три точки входа обучения используют автоматическую мульти-GPU систему
+FLINT (`flint.distributed` со `strategy="auto"`). Обычный запуск Python берёт
+один CPU или одно CUDA-устройство, а под `torchrun` автоматически выбирает DDP,
+HSDP или FSDP2:
+
+```sh
+uv run torchrun --standalone --nproc-per-node=2 -m dl_roadmap.chapters.mnist_mlp.train
+```
+
 Долгие запуски могут присылать уведомления в Telegram после завершения или
 ошибки. Чтобы включить их, скопируйте `.env.example` в `.env` и укажите
 `TELEGRAM_BOT_TOKEN` и `TELEGRAM_CHAT_ID`.
 
 ## 🧪 Тесты
 
-У движка обучения есть свой набор тестов в `tests/trainer/`. Он работает на CPU
-примерно за десять секунд:
+В `tests/` лежат небольшие CPU smoke-тесты моделей, помощников данных и
+интеграции с FLINT:
 
 ```sh
 task test
 ```
 
-Кроме обычных модульных проверок, он фиксирует то, в чём цикл обучения
-ошибается незаметно: градиенты, накопленные по нескольким микробатчам,
-совпадают с градиентами одного большого батча, и для усреднённого лосса,
-и для суммы по токенам; продолжение из сохранённого состояния повторяет
-непрерывный запуск один в один; early stopping возвращает лучшие веса, даже
-если колбэк упал с исключением.
+Тренер, распределённый запуск и внутренности оптимизатора тестируются в самом
+репозитории [FLINT](https://github.com/NKTKLN/flint).
 
 GitHub Actions запускает `task ci-frozen` (линтер, проверку типов, тесты и
 сборку пакета на зависимостях из `uv.lock`) на каждый push и pull request
 в `develop` и `main`.
 
 `task test-cov` проверяет порог покрытия 90% из `pyproject.toml`, который
-считается по всему пакету `dl_roadmap`. Тесты пока есть только у движка,
-поэтому порог не проходит, и CI запускает `task test`.
+считается по всему пакету `dl_roadmap`. Smoke-тесты этот порог не покрывают,
+поэтому CI запускает `task test`.
 
 ## 🛠️ Полезные команды
 
@@ -177,8 +180,8 @@ GitHub Actions запускает `task ci-frozen` (линтер, проверк
 ├── notebooks/      # Десять учебных глав и шаблон ноутбука
 ├── experiments/    # Эксперименты с подбором гиперпараметров
 ├── configs/        # YAML-конфигурация для обучения из терминала
-├── src/dl_roadmap/ # Модели, слои, движок обучения и утилиты
-├── tests/          # Тесты движка обучения
+├── src/dl_roadmap/ # Модели, слои и код глав поверх FLINT
+├── tests/          # Smoke-тесты моделей, данных и интеграции с FLINT
 ├── data/            # Загруженные и демонстрационные датасеты
 └── reports/figures/ # Сгенерированные графики
 ```

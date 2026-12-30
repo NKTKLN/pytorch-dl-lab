@@ -4,37 +4,41 @@ from pathlib import Path
 from typing import Any
 
 import torch
-from loguru import logger
-from torch import nn
-from torch.utils.data import DataLoader
-from torchvision import datasets, transforms
-
-from dl_roadmap.chapters.mnist_mlp.model import MLP_MNIST
-from dl_roadmap.engine import (
-    ClassPredictor,
-    EpochSchedule,
-    EveryNIntervals,
+from flint import (
     NullProgress,
-    OptimizationEngine,
-    PairBatch,
     TqdmProgress,
     Trainer,
 )
-from dl_roadmap.utils import LoadConfig, LoggerConfig, seed_everything, setup_logger
-from dl_roadmap.visualization import plot_confusion_matrix, plot_training_history
+from flint.distributed import (
+    DistributedCheckpointer,
+    DistributedConfig,
+    DistributedEpochSchedule,
+    DistributedRun,
+    distributed,
+)
+from flint.engine.trainer import Batch
+from flint.utils import LoadConfig, LoggerConfig, seed_everything, setup_logger
+from flint.viz import plot_confusion_matrix, plot_training_history
+from loguru import logger
+from torch import nn
+from torch.utils.data import DataLoader, Dataset
+from torchvision import datasets, transforms
+
+from dl_roadmap.chapters.mnist_mlp.model import MLP_MNIST
 
 
-def _generate_dataloaders(config: dict[str, Any]) -> tuple[DataLoader, DataLoader]:
-    """Load MNIST (downloading it if needed) into train/val DataLoaders.
+def _generate_datasets(
+    config: dict[str, Any],
+) -> tuple[Dataset[Any], Dataset[Any]]:
+    """Load MNIST (downloading it if needed) into train and validation datasets.
 
     Args:
-        config: Data section of the experiment config with keys: root, batch_size.
+        config: Data section of the experiment config with keys: root.
 
     Returns:
-        Tuple of (train_loader, val_loader).
+        Tuple of (train_dataset, val_dataset).
     """
     root = config.get("root", "data/raw")
-    batch_size = config.get("batch_size", 64)
 
     logger.info(f"Loading MNIST from '{root}'")
 
@@ -48,77 +52,111 @@ def _generate_dataloaders(config: dict[str, Any]) -> tuple[DataLoader, DataLoade
 
     logger.info(f"Dataset split: train={len(train_dataset)}, val={len(val_dataset)}")
 
-    train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True)
-    val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False)
-
-    return train_loader, val_loader
+    return train_dataset, val_dataset
 
 
 def _run_training(
-    train_loader: DataLoader,
-    val_loader: DataLoader,
+    run: DistributedRun,
+    train_dataset: Dataset[Any],
+    val_dataset: Dataset[Any],
     training_config: dict[str, Any],
-) -> tuple[nn.Module, dict[str, list[float]]]:
+    data_config: dict[str, Any],
+    seed: int,
+) -> tuple[nn.Module, Trainer[Batch], dict[str, list[float]]]:
     """Build the model, optimizer, and trainer, then run the training loop.
 
     Args:
-        train_loader: DataLoader for the training split.
-        val_loader: DataLoader for the validation split.
+        run: Distributed context for this worker; auto picks one device,
+            DDP, HSDP or FSDP2.
+        train_dataset: Training split.
+        val_dataset: Validation split.
         training_config: Training section of the experiment config with keys:
-            epochs, device, checkpoint_dir, checkpoint_every, learning_rate.
+            epochs, checkpoint_dir, checkpoint_every, learning_rate,
+            show_progress.
+        data_config: Data section with batch_size.
+        seed: Shared seed for distributed shuffling.
 
     Returns:
-        Tuple of (trained model, training history dict with "train_loss" and
-        "val_loss" per-epoch lists).
+        Tuple of (prepared model, trainer, training history dict with
+        "train_loss" and "val_loss" per-epoch lists).
     """
     model = MLP_MNIST()
-    logger.info(f"Model: {type(model).__name__}")
+    if run.is_main:
+        logger.info(f"Model: {type(model).__name__}")
+
+    prepared = run.prepare(model)
 
     lr = training_config.get("learning_rate", 1e-3)
-    optimizer = torch.optim.Adam(model.parameters(), lr=lr)
+    optimizer = torch.optim.Adam(prepared.parameters(), lr=lr)
     loss_fn = nn.CrossEntropyLoss()
-    logger.info(f"Optimizer: Adam(lr={lr}), Loss: CrossEntropyLoss")
+    if run.is_main:
+        logger.info(f"Optimizer: Adam(lr={lr}), Loss: CrossEntropyLoss")
 
-    checkpoint_dir = training_config.get("checkpoint_dir", "")
+    batch_size = data_config.get("batch_size", 64)
     show_progress = training_config.get("show_progress", True)
 
-    trainer: Trainer[PairBatch] = Trainer(
-        model,
+    trainer: Trainer[Batch] = run.trainer(
+        prepared,
         loss_fn,
-        OptimizationEngine(optimizer),
+        optimizer,
         progress=TqdmProgress() if show_progress else NullProgress(),
-        device=training_config.get("device"),
     )
+
+    train_loader = run.loader(
+        train_dataset, batch_size=batch_size, shuffle=True, seed=seed
+    )
+    val_loader = run.loader(val_dataset, batch_size=batch_size, shuffle=False)
+
+    checkpoint_dir = training_config.get("checkpoint_dir", "")
     trainer.fit(
         train_loader,
         val_loader,
-        schedule=EpochSchedule(training_config.get("epochs", 1)),
+        schedule=DistributedEpochSchedule(training_config.get("epochs", 1)),
         checkpointer=(
-            EveryNIntervals(checkpoint_dir, training_config.get("checkpoint_every", 1))
+            DistributedCheckpointer(
+                checkpoint_dir, training_config.get("checkpoint_every", 1)
+            )
             if checkpoint_dir
             else None
         ),
     )
     history = trainer.state_store.history
 
-    return trainer.model, history
+    return prepared, trainer, history
 
 
 def _save_plots(
-    model: nn.Module,
-    val_loader: DataLoader,
+    trainer: Trainer[Batch],
+    val_dataset: Dataset[Any],
     history: dict[str, list[float]],
     visualization_config: dict[str, Any],
+    batch_size: int,
+    *,
+    is_main: bool,
 ) -> None:
     """Save the loss curve and a validation-set confusion matrix.
 
+    Run on every worker so collective forward passes stay aligned; only the
+    main worker writes files and logs.
+
     Args:
-        model: Trained model, evaluated on `val_loader` for the confusion matrix.
-        val_loader: DataLoader for the validation split.
+        trainer: Trained trainer with global prediction support.
+        val_dataset: Validation split.
         history: Training history dict with "train_loss" and "val_loss" lists.
         visualization_config: Visualization section of the experiment config with keys:
             figures_dir, show_fig.
+        batch_size: Batch size for the full validation loader.
+        is_main: Whether this worker owns shared output.
     """
+    full_val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False)
+
+    logits = trainer.predict(full_val_loader)
+    y_pred = logits.argmax(dim=1)
+    y_val = torch.cat([labels for _, labels in full_val_loader])
+
+    if not is_main:
+        return
+
     figures_dir = Path(visualization_config.get("figures_dir", "reports/figures"))
     figures_dir.mkdir(parents=True, exist_ok=True)
     show_fig = visualization_config.get("show_fig", False)
@@ -131,11 +169,6 @@ def _save_plots(
         show_fig=show_fig,
     )
     logger.info(f"Saved training plot: {loss_path}")
-
-    predictor = ClassPredictor(model)
-    X_val = torch.cat([images for images, _ in val_loader])
-    y_val = torch.cat([labels for _, labels in val_loader])
-    y_pred = predictor.predict(X_val)
 
     confusion_path = figures_dir / "confusion-matrix.png"
     plot_confusion_matrix(
@@ -151,17 +184,31 @@ def main() -> None:
 
     setup_logger(LoggerConfig(**config.get("logging", {})))
 
-    seed_everything(int(config.get("seed", 42)))
+    seed = int(config.get("seed", 42))
+    data_config = config.get("data", {})
 
-    train_loader, val_loader = _generate_dataloaders(config.get("data", {}))
+    with distributed(DistributedConfig(strategy="auto")) as run:
+        seed_everything(seed)
 
-    model, history = _run_training(
-        train_loader=train_loader,
-        val_loader=val_loader,
-        training_config=config.get("training", {}),
-    )
+        train_dataset, val_dataset = _generate_datasets(data_config)
 
-    _save_plots(model, val_loader, history, config.get("visualization", {}))
+        _, trainer, history = _run_training(
+            run,
+            train_dataset=train_dataset,
+            val_dataset=val_dataset,
+            training_config=config.get("training", {}),
+            data_config=data_config,
+            seed=seed,
+        )
+
+        _save_plots(
+            trainer,
+            val_dataset,
+            history,
+            config.get("visualization", {}),
+            data_config.get("batch_size", 64),
+            is_main=run.is_main,
+        )
 
 
 if __name__ == "__main__":
