@@ -38,7 +38,7 @@ dependencies = [
   "ipympl>=0.10.0",
   "optuna>=4.9.0",
   "torchmetrics>=1.9.0",
-  "flint-torch",
+  "flint-torch @ git+https://github.com/NKTKLN/flint.git@main",
 ]
 
 [dependency-groups]
@@ -61,6 +61,9 @@ dev = [
 [build-system]
 requires = ["hatchling>=1.26.0"]
 build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/dl_roadmap"]
@@ -186,6 +189,3 @@ version_scheme = "pep440"
 version_provider = "pep621"
 update_changelog_on_bump = true
 major_version_zero = true
-
-[tool.uv.sources]
-flint-torch = { git = "https://github.com/NKTKLN/flint.git", rev = "main" }
