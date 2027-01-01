@@ -1,0 +1,749 @@
+% !TeX program = xelatex
+% ============================================================
+%  СПРАВОЧНИК · стиль Свой стиль на основе «Вектор»
+%  Движок: XeLaTeX (TeX Live 2023+ или Overleaf)
+%  Сборка: latexmk -xelatex transformers.tex
+% ============================================================
+\documentclass[11pt,a4paper]{article}
+
+% --- Язык и шрифты ------------------------------------------
+\usepackage{fontspec}
+\usepackage[english,russian]{babel}
+\setmainfont{PT Serif}
+\setsansfont{Libertinus Sans}
+\setmonofont{Libertinus Mono}
+\newcommand{\headingfont}{\rmfamily}
+
+% --- Геометрия и набор ---------------------------------------
+\usepackage[a4paper,left=24mm,right=24mm,top=24mm,bottom=24mm,headheight=15pt,headsep=6mm,footskip=10mm]{geometry}
+\usepackage{setspace}
+\setstretch{1.25}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em plus 0.12em minus 0.08em}
+\setlength{\emergencystretch}{2em}
+\usepackage{ragged2e}
+\AtBeginDocument{\RaggedRight}
+\usepackage{microtype}
+
+% --- Цвета и оформление --------------------------------------
+\usepackage[table]{xcolor}
+\definecolor{Accent}{HTML}{1F3A5F}
+\definecolor{AccentText}{HTML}{1F3A5F}
+\definecolor{OnAccent}{HTML}{FFFFFF}
+\definecolor{Ink}{HTML}{1A1A18}
+\definecolor{InkMuted}{HTML}{666660}
+\colorlet{AccentSoft}{Accent!6!white}
+\colorlet{AccentFaint}{Accent!3!white}
+\colorlet{AccentLine}{Accent!28!white}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage[font=small,labelfont={bf,sf,color=AccentText},labelsep=period]{caption}
+\captionsetup[table]{position=top,justification=raggedright,singlelinecheck=false}
+\captionsetup[figure]{justification=centering}
+
+\usepackage{tcolorbox}
+\newtcolorbox{summarybox}[1][]{colback=AccentSoft,colframe=Accent,boxrule=0pt,leftrule=2.5pt,arc=0pt,left=10pt,right=10pt,top=8pt,bottom=8pt,before skip=10pt,after skip=10pt,#1}
+\newtcolorbox{notebox}[1][]{colback=AccentFaint,colframe=AccentLine,boxrule=0.4pt,arc=0pt,left=8pt,right=8pt,top=6pt,bottom=6pt,before skip=8pt,after skip=8pt,#1}
+
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,shapes.geometric,backgrounds}
+\tikzset{
+  font=\sffamily\scriptsize,
+  box/.style={draw=AccentLine, fill=AccentFaint, rounded corners=1pt, minimum height=6mm, align=center, inner sep=2pt},
+  core/.style={box, draw=Accent, fill=AccentSoft, font=\sffamily\scriptsize\bfseries},
+  arr/.style={-{Latex[length=2mm]}, draw=Accent, semithick},
+  arrlbl/.style={font=\sffamily\scriptsize, text=InkMuted},
+  lab/.style={font=\sffamily\scriptsize\itshape, text=InkMuted},
+  op/.style={circle, draw=Accent, fill=white, inner sep=1.5pt, font=\sffamily\scriptsize}
+}
+
+% --- Заголовки -----------------------------------------------
+\usepackage{titlesec}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+\titleformat{\section}
+  {\headingfont\Large\bfseries\color{Ink}}
+  {\textcolor{AccentText}{\thesection}}
+  {0.65em}{}
+  [\vspace{0.35em}{\color{AccentLine}\titlerule[0.6pt]}]
+\titleformat{\subsection}
+  {\headingfont\large\bfseries\color{Ink}}
+  {\textcolor{AccentText}{\thesubsection}}
+  {0.6em}{}
+\titleformat{\subsubsection}
+  {\headingfont\normalsize\bfseries\color{Ink}}
+  {\textcolor{AccentText}{\thesubsubsection}}
+  {0.55em}{}
+\titlespacing*{\section}{0pt}{2.4ex plus 0.8ex minus 0.3ex}{1.0ex}
+\titlespacing*{\subsection}{0pt}{1.7ex plus 0.6ex minus 0.2ex}{0.65ex}
+\titlespacing*{\subsubsection}{0pt}{1.5ex plus 0.5ex minus 0.2ex}{0.55ex}
+
+% --- Колонтитулы ---------------------------------------------
+\pagestyle{empty}
+
+\usepackage[hidelinks]{hyperref}
+
+% ============================================================
+\begin{document}
+
+% --- Компактная шапка на первой странице ---------------------
+{\sffamily\small\bfseries\color{AccentText}\MakeUppercase{Лаборатория прикладного анализа}\par}
+\vspace{0.5em}
+{\RaggedRight\headingfont\fontsize{21.4}{24}\selectfont\bfseries\color{Ink} Трансформеры: формулы и схемы\par}
+\vspace{0.38em}
+{\RaggedRight\large\color{InkMuted} Справочник по вниманию, архитектуре и обучению\par}
+\vspace{0.85em}
+{\small\color{InkMuted} \textsf{NKTKLN} \quad\textcolor{Accent}{·}\quad \textsf{Январь 2027}\par}
+\vspace{0.55em}
+{\color{Accent}\rule{\linewidth}{1.2pt}\par}
+\vspace{1.2em}
+
+% ------------------------------------------------------------
+\begin{summarybox}
+{\sffamily\small\bfseries\color{AccentText} АННОТАЦИЯ}\par\smallskip
+В справочнике собраны основные уравнения и схемы архитектуры Transformer: эмбеддинги и позиционное кодирование, масштабированное скалярное внимание и его многоголовый вариант, маски, устройство энкодерного и декодерного блоков, нормализация, обучение, генерация и KV-кэш. Обозначения согласованы с реализацией в главе \texttt{layers} проекта \texttt{pytorch-dl-lab}.
+\end{summarybox}
+
+\section{Обозначения и общая схема}
+
+Последовательность токенов удобно рассматривать как матрицу $X\in\mathbb{R}^{n\times d}$, где строки соответствуют позициям, а $d$ --- размерность скрытого состояния. В записи ниже используются следующие обозначения.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Обозначения и размерности}
+  \label{tab:notation}
+  \rowcolors{2}{AccentFaint}{white}
+  \begin{tabularx}{\linewidth}{@{}lX@{}}
+    \toprule
+    {\sffamily\bfseries Обозначение} & {\sffamily\bfseries Смысл} \\
+    \midrule
+    $n$ & длина входной последовательности (число позиций) \\
+    $d$ & размерность модели (\texttt{model\_dim}) \\
+    $h$ & число голов внимания \\
+    $d_k,\ d_v$ & размерности ключа/запроса и значения; обычно $d_k=d_v=d/h$ \\
+    $d_{ff}$ & размерность скрытого слоя FFN; обычно $d_{ff}=4d$ \\
+    $L$ & число слоёв энкодера или декодера \\
+    $V$ & размер словаря \\
+    $W^Q,W^K,W^V,W^O$ & обучаемые матрицы проекций внимания \\
+    $Q,K,V$ & матрицы запросов, ключей и значений \\
+    $M$ & маска внимания: $0$ для разрешённых позиций, $-\infty$ для запрещённых \\
+    $Z$ & выход энкодера (память), $Z\in\mathbb{R}^{n\times d}$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+В общем случае Transformer состоит из энкодера и декодера:
+\begin{equation}
+  Z = \operatorname{Enc}(X), \qquad
+  H = \operatorname{Dec}(Y, Z), \qquad
+  p_\theta(y_t \mid y_{<t}, x) = \operatorname{softmax}(h_t W_U),
+  \label{eq:overview}
+\end{equation}
+где $X$ --- исходная последовательность, $Y$ --- целевая последовательность, сдвинутая вправо, а $W_U\in\mathbb{R}^{d\times V}$ --- матрица выходного линейного слоя. На рисунке~\ref{fig:arch} показана стандартная схема энкодер--декодер.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    % ---------- Энкодер ----------
+    \node[box, minimum width=52mm] (enc_in) at (0,0) {Входная последовательность};
+    \node[box, minimum width=52mm] (enc_emb) at (0,-1.05) {Эмбеддинги + позиционное кодирование};
+    \node[core, minimum width=52mm] (enc_mha) at (0,-2.35) {Multi-Head Self-Attention};
+    \node[box, minimum width=52mm] (enc_n1) at (0,-3.35) {Add \& LayerNorm};
+    \node[core, minimum width=52mm] (enc_ffn) at (0,-4.65) {Feed-Forward};
+    \node[box, minimum width=52mm] (enc_n2) at (0,-5.65) {Add \& LayerNorm};
+    \node[box, minimum width=52mm, fill=white] (enc_z) at (0,-6.85) {Память энкодера $Z$};
+    \node[draw=AccentLine, dashed, rounded corners=2pt, inner sep=4pt, fit=(enc_mha)(enc_n2), label={[lab]above left:$N\times$}] (enc_block) {};
+
+    \draw[arr] (enc_in) -- (enc_emb);
+    \draw[arr] (enc_emb) -- (enc_mha);
+    \draw[arr] (enc_mha) -- (enc_n1);
+    \draw[arr] (enc_n1) -- (enc_ffn);
+    \draw[arr] (enc_ffn) -- (enc_n2);
+    \draw[arr] (enc_n2) -- (enc_z);
+
+    % ---------- Декодер ----------
+    \node[box, minimum width=58mm] (dec_in) at (7.4,0) {Выходная последовательность (сдвинута вправо)};
+    \node[box, minimum width=58mm] (dec_emb) at (7.4,-1.05) {Эмбеддинги + позиционное кодирование};
+    \node[core, minimum width=58mm] (dec_mmha) at (7.4,-2.35) {Masked Multi-Head Self-Attention};
+    \node[box, minimum width=58mm] (dec_n1) at (7.4,-3.35) {Add \& LayerNorm};
+    \node[core, minimum width=58mm] (dec_cross) at (7.4,-4.65) {Cross-Attention ($Q$ из декодера, $K,V$ из $Z$)};
+    \node[box, minimum width=58mm] (dec_n2) at (7.4,-5.65) {Add \& LayerNorm};
+    \node[core, minimum width=58mm] (dec_ffn) at (7.4,-6.95) {Feed-Forward};
+    \node[box, minimum width=58mm] (dec_n3) at (7.4,-7.95) {Add \& LayerNorm};
+    \node[box, minimum width=58mm, fill=white] (dec_head) at (7.4,-9.15) {Linear + Softmax};
+    \node[box, minimum width=58mm, fill=white] (dec_out) at (7.4,-10.25) {Вероятности следующего токена};
+    \node[draw=AccentLine, dashed, rounded corners=2pt, inner sep=4pt, fit=(dec_mmha)(dec_n3), label={[lab]above left:$N\times$}] (dec_block) {};
+
+    \draw[arr] (dec_in) -- (dec_emb);
+    \draw[arr] (dec_emb) -- (dec_mmha);
+    \draw[arr] (dec_mmha) -- (dec_n1);
+    \draw[arr] (dec_n1) -- (dec_cross);
+    \draw[arr] (dec_cross) -- (dec_n2);
+    \draw[arr] (dec_n2) -- (dec_ffn);
+    \draw[arr] (dec_ffn) -- (dec_n3);
+    \draw[arr] (dec_n3) -- (dec_head);
+    \draw[arr] (dec_head) -- (dec_out);
+
+    % Связь энкодера с декодером
+    \draw[arr, dashed, draw=Accent!70] (enc_z.east) -- ++(0.45,0) |- (dec_cross.west);
+    \node[arrlbl, rotate=90, anchor=south] at (4.55,-5.35) {память $Z$};
+  \end{tikzpicture}}
+  \caption{Архитектура Transformer encoder--decoder. Блоки внимания и FFN повторяются $N$ раз; пунктирная стрелка передаёт память энкодера в cross-attention декодера.}
+  \label{fig:arch}
+\end{figure}
+
+\section{Входные представления}
+
+\subsection{Эмбеддинги токенов}
+
+Пусть словарь имеет размер $V$, а матрица эмбеддингов $E\in\mathbb{R}^{V\times d}$ обучается вместе с моделью. Для токена $w_t$ на позиции $t$ строка $E_{w_t}\in\mathbb{R}^{d}$ задаёт начальный вектор. В исходной работе эмбеддинги масштабируются на $\sqrt{d}$:
+\begin{equation}
+  e_t = \sqrt{d}\,E_{w_t}.
+  \label{eq:embed}
+\end{equation}
+Масштаб компенсирует рост дисперсии скалярных произведений при добавлении позиционного кодирования и последующих проекций.
+
+\subsection{Синусоидальное позиционное кодирование}
+
+В Transformer без рекуррентности порядок токенов задаётся позиционным кодированием. В оригинальной архитектуре для позиции $pos\in\{0,\dots,n_{\max}-1\}$ и пары координат $2i,2i+1$ используется
+\begin{equation}
+  \mathrm{PE}_{(pos,2i)} = \sin\!\left(\frac{pos}{10000^{2i/d}}\right), \qquad
+  \mathrm{PE}_{(pos,2i+1)} = \cos\!\left(\frac{pos}{10000^{2i/d}}\right),
+  \label{eq:sinusoidal}
+\end{equation}
+где $i=0,\dots,d/2-1$. Удобно ввести угловые частоты
+\begin{equation}
+  \omega_i = 10000^{-2i/d}.
+\end{equation}
+Тогда кодирование позиции --- набор синусов и косинусов с разными длинами волн. Свойство важно для обобщения на длины: для фиксированного сдвига $k$ вектор $\mathrm{PE}(pos+k)$ получается из $\mathrm{PE}(pos)$ линейным ортогональным преобразованием (поворотом каждой пары координат на угол $k\omega_i$), поэтому модель потенциально может выражать относительные позиции.
+
+Итоговый вход:
+\begin{equation}
+  x_t^{(0)} = e_t + \mathrm{PE}_t \quad \text{(или } \sqrt{d}\,E_{w_t}+\mathrm{PE}_t\text{ в оригинале)}.
+  \label{eq:input}
+\end{equation}
+К эмбеддингам применяется dropout.
+
+\subsection{Обучаемые и относительные позиционные кодирования}
+
+\textbf{Обучаемая таблица.} Вместо фиксированных синусоид используется матрица $P\in\mathbb{R}^{n_{\max}\times d}$, и к эмбеддингу добавляется строка $P_t$. Таблица ограничена максимальной длиной $n_{\max}$.
+
+\textbf{RoPE (rotary position embedding).} Для пары координат $2i,2i+1$ на позиции $m$ задаётся угол $\theta_i=b^{-2i/d}$ (обычно $b=10000$) и матрица поворота
+\begin{equation}
+  R(m\theta_i)=
+  \begin{pmatrix}
+    \cos(m\theta_i) & -\sin(m\theta_i)\\
+    \sin(m\theta_i) & \cos(m\theta_i)
+  \end{pmatrix}.
+  \label{eq:rope-matrix}
+\end{equation}
+Запросы и ключи поворачиваются попарно:
+\begin{equation}
+  \tilde q^{(m)}_{2i:2i+1} = R(m\theta_i)\,q^{(m)}_{2i:2i+1}, \qquad
+  \tilde k^{(n)}_{2i:2i+1} = R(n\theta_i)\,k^{(n)}_{2i:2i+1}.
+  \label{eq:rope}
+\end{equation}
+Тогда скалярное произведение зависит от разности позиций: $\tilde q^{(m)\top}\tilde k^{(n)} = f(q,k,m-n)$, потому что $R(m\theta_i)^\top R(n\theta_i)=R((n-m)\theta_i)$.
+
+\textbf{ALiBi (attention with linear biases).} Позиционная информация вносится напрямую в логиты внимания как линейный штраф за расстояние:
+\begin{equation}
+  s_{ij}^{(h)} = \frac{q_i^\top k_j}{\sqrt{d_k}} - m_h\,(i-j), \qquad j\le i,
+  \label{eq:alibi}
+\end{equation}
+где $m_h$ --- наклон головы $h$ (в оригинале геометрическая прогрессия с отношением $2^{-8/H}$, $H$ --- число голов); при $j>i$ позиция всё равно запрещается причинной маской.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Сводка позиционных кодирований}
+  \label{tab:pos}
+  \rowcolors{2}{AccentFaint}{white}
+  \begin{tabularx}{\linewidth}{@{}lXX@{}}
+    \toprule
+    {\sffamily\bfseries Метод} & {\sffamily\bfseries Где применяется} & {\sffamily\bfseries Особенность} \\
+    \midrule
+    Синусоидальный & прибавляется к эмбеддингу & фиксирован, без параметров \\
+    Обучаемый & прибавляется к эмбеддингу & ограничен $n_{\max}$ \\
+    RoPE & поворачивает $Q$ и $K$ & относительная позиция через поворот \\
+    ALiBi & штраф в логитах внимания & линейный штраф за расстояние \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Внимание}
+
+\subsection{Масштабированное скалярное внимание}
+
+Основной оператор внимания принимает запросы $Q\in\mathbb{R}^{n_q\times d_k}$, ключи $K\in\mathbb{R}^{n_k\times d_k}$ и значения $V\in\mathbb{R}^{n_k\times d_v}$:
+\begin{equation}
+  \operatorname{Attention}(Q,K,V)
+  = \operatorname{softmax}\!\left(
+      \frac{QK^\top}{\sqrt{d_k}} + M
+    \right)V.
+  \label{eq:attention}
+\end{equation}
+Здесь softmax берётся по строкам, то есть по ключам $j=1,\dots,n_k$. Элемент матрицы весов
+\begin{equation}
+  A_{ij} = \frac{\exp(s_{ij})}{\sum_{j'=1}^{n_k}\exp(s_{ij'})}, \qquad
+  s_{ij} = \frac{q_i^\top k_j}{\sqrt{d_k}} + M_{ij},
+  \label{eq:attention-weights}
+\end{equation}
+интерпретируется как степень, с которой запрос $i$ обращает внимание на ключ $j$. Выход для запроса $i$ --- выпуклая комбинация строк значений:
+\begin{equation}
+  o_i = \sum_{j=1}^{n_k} A_{ij} v_j.
+\end{equation}
+
+\textbf{Зачем делить на $\sqrt{d_k}$.} Если координаты $q_i$ и $k_j$ независимы, имеют нулевое среднее и единичную дисперсию, то
+$\mathbb{E}[q_i^\top k_j]=0$, а дисперсия скалярного произведения равна $d_k$. Деление на $\sqrt{d_k}$ возвращает дисперсию логитов к единице и не даёт softmax насыщаться при больших $d_k$.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{0.98\linewidth}{!}{%
+  \begin{tikzpicture}[x=1cm,y=1cm, font=\sffamily\small]
+    \node[box, minimum width=9mm] (x) at (0,0) {$X$};
+    \node[box, minimum width=12mm] (wq) at (1.75,1.35) {$W^Q$};
+    \node[box, minimum width=12mm] (wk) at (1.75,0) {$W^K$};
+    \node[box, minimum width=12mm] (wv) at (1.75,-1.35) {$W^V$};
+    \node[op] (q) at (3.05,1.35) {$Q$};
+    \node[op] (k) at (3.05,0) {$K$};
+    \node[op] (v) at (3.05,-1.35) {$V$};
+
+    \draw[arr] (x) -- (wq);
+    \draw[arr] (x) -- (wk);
+    \draw[arr] (x) -- (wv);
+    \draw[arr] (wq) -- (q);
+    \draw[arr] (wk) -- (k);
+    \draw[arr] (wv) -- (v);
+
+    \node[box, minimum width=16mm] (mm1) at (4.55,0.68) {$QK^\top$};
+    \node[box, minimum width=14mm] (scale) at (6.45,0.68) {$\cdot/\sqrt{d_k}$};
+    \node[box, minimum width=11mm] (mask) at (8.25,0.68) {$\!+M\!$};
+    \node[box, minimum width=16mm] (sm) at (10.15,0.68) {$\operatorname{softmax}$};
+    \node[box, minimum width=12mm] (av) at (12.25,-0.35) {$A\,V$};
+    \node[box, minimum width=20mm, fill=white] (out) at (14.35,-0.35) {выход головы};
+
+    \draw[arr] (q) -- (mm1);
+    \draw[arr] (k) -- (mm1);
+    \draw[arr] (mm1) -- (scale);
+    \draw[arr] (scale) -- (mask);
+    \draw[arr] (mask) -- (sm);
+    \draw[arr] (sm) -- node[arrlbl, above]{$A$} (av);
+    \draw[arr] (v) -- ++(0,-1.5) -| (av.south);
+    \node[arrlbl] at (7.9,-1.7) {значения $V$};
+    \draw[arr] (av) -- (out);
+  \end{tikzpicture}}
+  \caption{Поток данных в одной голове масштабированного скалярного внимания: проекции $Q,K,V$, матрица оценок $QK^\top$, масштабирование, маска, softmax, взвешивание значений.}
+  \label{fig:attention}
+\end{figure}
+
+\subsection{Маски}
+
+Маска $M$ --- матрица размера $n_q\times n_k$, элементы которой прибавляются к логитам до softmax:
+\begin{equation}
+  M_{ij} =
+  \begin{cases}
+    0, & \text{позиция } j \text{ разрешена для запроса } i,\\
+    -\infty, & \text{позиция } j \text{ запрещена для запроса } i.
+  \end{cases}
+  \label{eq:mask}
+\end{equation}
+
+\textbf{Причинная (causal) маска.} В декодере токен на позиции $i$ не должен видеть будущие позиции $j>i$:
+\begin{equation}
+  M^{\mathrm{causal}}_{ij} =
+  \begin{cases}
+    0, & j\le i,\\
+    -\infty, & j>i.
+  \end{cases}
+  \label{eq:causal-mask}
+\end{equation}
+Матрица весов после softmax становится нижнетреугольной (см. рисунок~\ref{fig:mask}).
+
+\textbf{Маска паддинга.} Если ключ $j$ --- паддинг, он запрещается для всех запросов: $M^{\mathrm{pad}}_{ij}=-\infty$ для всех $i$. В самообслуживании декодера маски объединяются: $M = M^{\mathrm{causal}} + M^{\mathrm{pad}}$ (в реализации --- через \texttt{masked\_fill} булевой маской). Нужно следить, чтобы ни одна строка не оказалась полностью запрещённой, иначе softmax не определён.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[x=0.95cm,y=0.95cm]
+    \def\n{4}
+    \foreach \j in {1,...,\n} {
+      \node[font=\sffamily\scriptsize, text=InkMuted] at (\j-0.5,0.45) {$k_{\j}$};
+    }
+    \foreach \i in {1,...,\n} {
+      \node[font=\sffamily\scriptsize, text=InkMuted] at (-0.45,-\i+0.5) {$q_{\i}$};
+      \foreach \j in {1,...,\n} {
+        \pgfmathparse{int(\j<=\i)}\let\allowed\pgfmathresult
+        \ifnum\allowed=1
+          \fill[AccentSoft] (\j-1,-\i) rectangle (\j,-\i+1);
+          \node[font=\sffamily\scriptsize] at (\j-0.5,-\i+0.5) {$0$};
+        \else
+          \fill[Accent!18!white] (\j-1,-\i) rectangle (\j,-\i+1);
+          \node[font=\sffamily\scriptsize, text=InkMuted] at (\j-0.5,-\i+0.5) {$-\infty$};
+        \fi
+      }
+    }
+    \draw[Accent, line width=0.5pt] (0,0) rectangle (\n,-\n);
+    \foreach \k in {1,...,\n} {
+      \draw[AccentLine, line width=0.3pt] (\k,0) -- (\k,-\n);
+      \draw[AccentLine, line width=0.3pt] (0,-\k) -- (\n,-\k);
+    }
+    \node[font=\sffamily\scriptsize\bfseries, text=Accent] at (\n/2,-0.95) {};
+  \end{tikzpicture}
+  \caption{Причинная маска для $n=4$: строка соответствует запросу $q_i$, столбец --- ключу $k_j$. Разрешены только позиции $j\le i$; верхний треугольник запрещён.}
+  \label{fig:mask}
+\end{figure}
+
+\subsection{Многоголовое внимание}
+
+Многоголовое внимание позволяет каждой голове работать в своём подпространстве. При $h$ головах и размерности головы $d_k=d_v=d/h$:
+\begin{equation}
+  Q_i = X W_i^Q,\qquad K_i = X W_i^K,\qquad V_i = X W_i^V,
+  \label{eq:mha-proj}
+\end{equation}
+где $W_i^Q,W_i^K\in\mathbb{R}^{d\times d_k}$, $W_i^V\in\mathbb{R}^{d\times d_v}$. Для каждой головы считается
+\begin{equation}
+  \operatorname{head}_i = \operatorname{Attention}(Q_i,K_i,V_i)
+  = \operatorname{softmax}\!\left(\frac{Q_iK_i^\top}{\sqrt{d_k}}+M_i\right)V_i,
+  \label{eq:mha-head}
+\end{equation}
+после чего результаты объединяются и проецируются:
+\begin{equation}
+  \operatorname{MHA}(X) = \operatorname{Concat}(\operatorname{head}_1,\dots,\operatorname{head}_h)\,W^O,
+  \qquad W^O\in\mathbb{R}^{h d_v\times d}.
+  \label{eq:mha}
+\end{equation}
+Схема разбиения на головы показана на рисунке~\ref{fig:mha}. Часто проекции на $Q,K,V$ записывают одной матрицей $W^Q=[W_1^Q;\dots;W_h^Q]\in\mathbb{R}^{d\times h d_k}$.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{0.92\linewidth}{!}{%
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \node[box, minimum width=16mm] (x) at (0,0) {$X\in\mathbb{R}^{n\times d}$};
+    \node[core, minimum width=34mm] (h1) at (3.5,2.1) {голова $1$: $Q_1,K_1,V_1$};
+    \node[core, minimum width=34mm] (h2) at (3.5,0.7) {голова $2$: $Q_2,K_2,V_2$};
+    \node[font=\sffamily\scriptsize\color{InkMuted}] at (3.5,-0.15) {$\vdots$};
+    \node[core, minimum width=34mm] (hh) at (3.5,-1.2) {голова $h$: $Q_h,K_h,V_h$};
+    \node[box, minimum width=30mm, minimum height=28mm] (cat) at (7.5,0) {Concat\\[1mm]$\in\mathbb{R}^{n\times h d_v}$};
+    \node[box, minimum width=18mm] (wo) at (10.2,0) {$W^O$};
+    \node[box, minimum width=30mm, fill=white] (out) at (12.8,0) {$\operatorname{MHA}(X)\in\mathbb{R}^{n\times d}$};
+
+    \foreach \t in {h1,h2,hh} {
+      \draw[arr] (x.east) -- (\t.west);
+      \draw[arr] (\t.east) -- (cat.west);
+    }
+    \draw[arr] (cat) -- (wo);
+    \draw[arr] (wo) -- (out);
+  \end{tikzpicture}}
+  \caption{Многоголовое внимание: вход проецируется в $h$ независимых наборов $Q_i,K_i,V_i$, головы считаются параллельно, затем конкатенируются и проецируются матрицей $W^O$.}
+  \label{fig:mha}
+\end{figure}
+
+\subsection{Cross-attention}
+
+В decoder--encoder архитектуре cross-attention связывает два разных представления. Запросы берутся из декодера, а ключи и значения --- из выхода энкодера $Z$:
+\begin{equation}
+  Q = Y W^Q,\qquad K = Z W^K,\qquad V = Z W^V,
+  \label{eq:cross-qkv}
+\end{equation}
+\begin{equation}
+  \operatorname{CrossAttention}(Y,Z)
+  = \operatorname{softmax}\!\left(\frac{(YW^Q)(ZW^K)^\top}{\sqrt{d_k}}+M^{\mathrm{pad}}_{Z}\right)(ZW^V),
+  \label{eq:cross-attention}
+\end{equation}
+где $M^{\mathrm{pad}}_Z$ запрещает паддинг исходной последовательности. Причинная маска здесь не нужна: все позиции источника доступны каждому целевому токену. Размерности: $Q\in\mathbb{R}^{m\times d_k}$, $K,V\in\mathbb{R}^{n\times d_k}$ для источника длины $n$ и цели длины $m$; матрица внимания имеет размер $m\times n$.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Сравнение режимов внимания}
+  \label{tab:attention-modes}
+  \rowcolors{2}{AccentFaint}{white}
+  \begin{tabularx}{\linewidth}{@{}lccc@{}}
+    \toprule
+    {\sffamily\bfseries Режим} & {\sffamily\bfseries Откуда $Q$} & {\sffamily\bfseries Откуда $K,V$} & {\sffamily\bfseries Причинная маска} \\
+    \midrule
+    Self-attention энкодера & $X$ & $X$ & нет \\
+    Masked self-attention декодера & $Y$ & $Y$ & да \\
+    Cross-attention & $Y$ & $Z$ & нет \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Сложность}
+
+Для последовательности длины $n$ и размерности $d$ один слой внимания требует
+\begin{equation}
+  O(n^2 d) \quad \text{времени}, \qquad
+  O(n^2 h + nd) \quad \text{памяти для полных матриц внимания},
+  \label{eq:attention-complexity}
+\end{equation}
+если материализовать оценки для всех $h$ голов. Основной член $n^2$ возникает из матрицы $QK^\top$ размера $n_q\times n_k$. FFN добавляет $O(n\,d\,d_{ff})$ времени и $O(nd_{ff})$ памяти на слой. Полный слой Transformer имеет сложность
+\begin{equation}
+  O(n^2 d + n d_{ff}\,d) = O(n^2 d + n d^2)
+  \quad \text{при } d_{ff}=4d.
+  \label{eq:layer-complexity}
+\end{equation}
+FlashAttention и родственные методы сокращают память до $O(nd)$, не меняя асимптотику времени по $n$.
+
+\section{Блоки, нормализация и выход}
+
+\subsection{LayerNorm и RMSNorm}
+
+LayerNorm нормализует каждое скрытое состояние по координатам, независимо для каждой позиции:
+\begin{equation}
+  \mu = \frac{1}{d}\sum_{j=1}^{d} x_j, \qquad
+  \sigma^2 = \frac{1}{d}\sum_{j=1}^{d}(x_j-\mu)^2,
+  \label{eq:layernorm-stats}
+\end{equation}
+\begin{equation}
+  \operatorname{LayerNorm}(x)
+  = \gamma\odot\frac{x-\mu}{\sqrt{\sigma^2+\varepsilon}}+\beta,
+  \label{eq:layernorm}
+\end{equation}
+где $\gamma,\beta\in\mathbb{R}^{d}$ --- обучаемые параметры, $\odot$ --- поэлементное умножение. В современных LLM также используется RMSNorm без вычитания среднего:
+\begin{equation}
+  \operatorname{RMSNorm}(x)
+  = \gamma\odot\frac{x}{\sqrt{\frac{1}{d}\sum_{j=1}^{d}x_j^2+\varepsilon}}.
+  \label{eq:rmsnorm}
+\end{equation}
+
+\subsection{Feed-Forward Network}
+
+FFN применяется к каждой позиции независимо и одинаковыми весами:
+\begin{equation}
+  \operatorname{FFN}(x) = \phi\!\left(xW_1+b_1\right)W_2+b_2,
+  \label{eq:ffn}
+\end{equation}
+где $W_1\in\mathbb{R}^{d\times d_{ff}}$, $W_2\in\mathbb{R}^{d_{ff}\times d}$, а $\phi$ --- нелинейность. В оригинале $\phi=\operatorname{ReLU}$ и $d_{ff}=4d$; в реализации проекта используется GELU:
+\begin{equation}
+  \operatorname{GELU}(x) = \frac{x}{2}\left(1+\operatorname{erf}\!\left(\frac{x}{\sqrt{2}}\right)\right)
+  \approx \frac{x}{2}\left(1+\tanh\!\left(\sqrt{\frac{2}{\pi}}\left(x+0.044715\,x^3\right)\right)\right).
+  \label{eq:gelu}
+\end{equation}
+Современный вариант SwiGLU:
+\begin{equation}
+  \operatorname{SwiGLU}(x)
+  = \left(\operatorname{Swish}(xW_1)\odot (xW_3)\right)W_2,
+  \qquad \operatorname{Swish}(z)=z\,\sigma(z),
+  \label{eq:swiglu}
+\end{equation}
+где $W_1,W_3$ расширяют размерность, а $W_2$ проецирует обратно; часто $d_{ff}\approx \frac{8}{3}d$, чтобы сохранить число параметров.
+
+\subsection{Энкодерный блок: post-norm и pre-norm}
+
+Обозначим через $\operatorname{Drop}$ dropout, а через $\operatorname{MHA}(x;M)$ --- self-attention с маской $M$ (для энкодера это padding-маска). В оригинальной архитектуре (post-norm) блок имеет вид
+\begin{equation}
+  \begin{aligned}
+    u &= \operatorname{LayerNorm}\!\left(x + \operatorname{Drop}\big(\operatorname{MHA}(x;M)\big)\right),\\
+    h &= \operatorname{LayerNorm}\!\left(u + \operatorname{Drop}\big(\operatorname{FFN}(u)\big)\right).
+  \end{aligned}
+  \label{eq:encoder-postnorm}
+\end{equation}
+Такая схема ставит нормализацию после сложения с residual-связью. На практике устойчивее и чаще используется pre-norm (именно так устроены блоки в модуле \path{layers/transformer.py}):
+\begin{equation}
+  \begin{aligned}
+    u &= x + \operatorname{Drop}\!\left(\operatorname{MHA}\big(\operatorname{LayerNorm}(x);M\big)\right),\\
+    h &= u + \operatorname{Drop}\!\left(\operatorname{FFN}\big(\operatorname{LayerNorm}(u)\big)\right).
+  \end{aligned}
+  \label{eq:encoder-prenorm}
+\end{equation}
+После стека из $L$ блоков применяется финальный LayerNorm. В pre-norm residual-поток $x$ не проходит через нормализацию и передаётся напрямую, что облегчает обучение глубоких моделей.
+
+\subsection{Декодерный блок}
+
+Декодер получает $y$ и память энкодера $Z$. В pre-norm варианте:
+\begin{equation}
+  \begin{aligned}
+    u &= y + \operatorname{Drop}\!\left(\operatorname{MaskedMHA}\big(\operatorname{LayerNorm}_1(y);M^{\mathrm{causal}}+\ M^{\mathrm{pad}}_y\big)\right),\\
+    v &= u + \operatorname{Drop}\!\left(\operatorname{CrossMHA}\big(\operatorname{LayerNorm}_2(u),Z;M^{\mathrm{pad}}_Z\big)\right),\\
+    h &= v + \operatorname{Drop}\!\left(\operatorname{FFN}\big(\operatorname{LayerNorm}_3(v)\big)\right).
+  \end{aligned}
+  \label{eq:decoder-prenorm}
+\end{equation}
+В post-norm каждый residual-блок дополнительно обёрнут в LayerNorm аналогично~\eqref{eq:encoder-postnorm}. Декодер-only архитектура (GPT-подобная) убирает cross-attention и оставляет только причинное self-attention:
+\begin{equation}
+  \begin{aligned}
+    u &= y + \operatorname{Drop}\!\left(\operatorname{MaskedMHA}\big(\operatorname{LayerNorm}_1(y)\big)\right),\\
+    h &= u + \operatorname{Drop}\!\left(\operatorname{FFN}\big(\operatorname{LayerNorm}_2(u)\big)\right).
+  \end{aligned}
+  \label{eq:decoder-only}
+\end{equation}
+Схема декодер-only стека приведена на рисунке~\ref{fig:decoder-only}.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[x=1cm,y=1cm, font=\sffamily\small]
+    \node[box, minimum width=44mm] (tok) at (0,0) {токены $x_{<t}$};
+    \node[box, minimum width=62mm] (emb) at (0,-1.05) {Token Embedding + позиционное кодирование};
+    \node[core, minimum width=68mm, minimum height=14mm] (blk) at (0,-2.55) {Блок $\times N$:\\[0.5mm]
+       $\operatorname{LayerNorm}\to$ Causal Self-Attn $\to +$\\
+       $\operatorname{LayerNorm}\to$ FFN $\to +$};
+    \node[box, minimum width=44mm] (lnf) at (0,-4.25) {Final LayerNorm};
+    \node[box, minimum width=44mm] (lin) at (0,-5.25) {Linear $W_U$};
+    \node[box, minimum width=68mm, fill=white] (sm) at (0,-6.35) {Softmax: $p_\theta(x_t\mid x_{<t})$};
+
+    \draw[arr] (tok) -- (emb);
+    \draw[arr] (emb) -- (blk);
+    \draw[arr] (blk) -- (lnf);
+    \draw[arr] (lnf) -- (lin);
+    \draw[arr] (lin) -- (sm);
+  \end{tikzpicture}
+  \caption{Декодер-only Transformer: причинное self-attention без cross-attention, финальная нормализация и линейный выход в словарь.}
+  \label{fig:decoder-only}
+\end{figure}
+
+\subsection{Выходной слой и связывание весов}
+
+После последнего слоя и финальной нормализации скрытое состояние $h_t\in\mathbb{R}^{d}$ проецируется в логиты по словарю:
+\begin{equation}
+  z_t = h_t W_U + b_U,\qquad z_t\in\mathbb{R}^{V},
+  \label{eq:logits}
+\end{equation}
+\begin{equation}
+  p_\theta(w\mid x_{<t}) = \frac{\exp(z_{t,w})}{\sum_{v=1}^{V}\exp(z_{t,v})}.
+  \label{eq:softmax-out}
+\end{equation}
+Часто веса выходной матрицы связывают с матрицей эмбеддингов: $W_U=E^\top$ (weight tying), что уменьшает число параметров и улучшает языковое моделирование.
+
+\section{Обучение, генерация и вычисления}
+
+\subsection{Авторегрессионная цель и teacher forcing}
+
+Языковая модель факторизует вероятность последовательности:
+\begin{equation}
+  p_\theta(x_{1:T}) = \prod_{t=1}^{T} p_\theta(x_t\mid x_{<t}).
+  \label{eq:ar-factorization}
+\end{equation}
+Обучение минимизирует кросс-энтропию по предсказываемым позициям:
+\begin{equation}
+  \mathcal{L}(\theta) = -\frac{1}{|\mathcal{T}|}\sum_{t\in\mathcal{T}}
+  \log p_\theta(x_t\mid x_{<t}),
+  \label{eq:ce-loss}
+\end{equation}
+где $\mathcal{T}$ --- множество позиций, участвующих в лоссе (паддинг и, при необходимости, промпт исключаются). В декодере вход сдвинут относительно цели на один токен: на позиции $t$ модель получает $x_{<t}$ и предсказывает $x_t$. Благодаря причинной маске все предсказания для последовательности считаются за один параллельный проход (teacher forcing). Для encoder--decoder:
+\begin{equation}
+  \mathcal{L}(\theta) = -\frac{1}{m}\sum_{t=1}^{m}
+  \log p_\theta(y_t\mid y_{<t}, Z),
+  \label{eq:seq2seq-loss}
+\end{equation}
+где $y_0=\langle\mathrm{BOS}\rangle$, а цель включает $\langle\mathrm{EOS}\rangle$.
+
+\textbf{Label smoothing.} Для регуляризации цель заменяют смесью one-hot и равномерного распределения:
+\begin{equation}
+  \mathcal{L}_{\mathrm{LS}}
+  = -(1-\varepsilon)\log p_\theta(y_t\mid\cdot)
+    - \frac{\varepsilon}{V}\sum_{k=1}^{V}\log p_\theta(k\mid\cdot),
+  \label{eq:label-smoothing}
+\end{equation}
+где $\varepsilon\in[0,1)$ (обычно $0.1$).
+
+\subsection{Генерация}
+
+При инференсе температура $\tau>0$ масштабирует логиты:
+\begin{equation}
+  p_\tau(k) = \frac{\exp(z_k/\tau)}{\sum_{j=1}^{V}\exp(z_j/\tau)}.
+  \label{eq:temperature}
+\end{equation}
+При $\tau\to 0$ получается жадный выбор $\arg\max_k z_k$; при $\tau>1$ распределение становится более плоским, при $\tau<1$ --- более острым. Для ограничения хвоста используют:
+\begin{itemize}
+  \item \textbf{top-$k$}: оставить $k$ токенов с наибольшими вероятностями и перенормировать;
+  \item \textbf{top-$p$ (nucleus)}: взять минимальное множество токенов, суммарная вероятность которых не меньше $p$, и перенормировать.
+\end{itemize}
+
+\subsection{KV-кэш}
+
+При авторегрессионной генерации токен $x_t$ по очереди добавляется к последовательности. Чтобы не пересчитывать прошлые ключи и значения, их кэшируют по слоям и головам. Для случая одного запроса на шаге $t$:
+\begin{equation}
+  q_t^{(l,h)} = x_t W_Q^{(l,h)},\qquad
+  K_{1:t}^{(l,h)} = \big[K_{1:t-1}^{(l,h)};\ k_t^{(l,h)}\big],\qquad
+  V_{1:t}^{(l,h)} = \big[V_{1:t-1}^{(l,h)};\ v_t^{(l,h)}\big],
+  \label{eq:kv-cache-update}
+\end{equation}
+\begin{equation}
+  a_t^{(l,h)} = \operatorname{softmax}\!\left(
+      \frac{q_t^{(l,h)} K_{1:t}^{(l,h)\top}}{\sqrt{d_k}} + M_t
+    \right) V_{1:t}^{(l,h)}.
+  \label{eq:kv-cache-attention}
+\end{equation}
+Здесь $x_t$ --- скрытое состояние текущего токена на входе слоя $l$ (с учётом предыдущих слоёв). Объём кэша на одну последовательность длины $n$ равен
+\begin{equation}
+  B_{\mathrm{KV}} = 2\cdot L\cdot n\cdot h_{\mathrm{kv}}\cdot d_k\cdot b
+  \quad \text{байт},
+  \label{eq:kv-memory}
+\end{equation}
+где множитель $2$ отвечает за $K$ и $V$, $h_{\mathrm{kv}}$ --- число голов ключей/значений, $b$ --- число байт на элемент (например, $2$ для fp16/bf16). В MQA $h_{\mathrm{kv}}=1$; в GQA головы объединяются в группы, что уменьшает кэш без такой сильной потери качества.
+
+\subsection{Оптимизация и гиперпараметры}
+
+В исходной работе используется Adam с $\beta_1=0.9$, $\beta_2=0.98$, $\varepsilon=10^{-9}$ и разогревом скорости обучения:
+\begin{equation}
+  \eta(t) = d^{-0.5}\cdot\min\!\left(t^{-0.5},\ t\cdot \mathrm{warmup}^{-1.5}\right),
+  \label{eq:noam}
+\end{equation}
+где $t$ --- номер шага (с единицы), $\mathrm{warmup}$ --- число шагов разогрева. В современных моделях чаще применяют AdamW с развязанным weight decay:
+\begin{equation}
+  \theta_t = \theta_{t-1} - \eta_t\left(
+    \frac{\hat m_t}{\sqrt{\hat v_t}+\varepsilon}
+    + \lambda\theta_{t-1}
+  \right),
+  \label{eq:adamw}
+\end{equation}
+где $\hat m_t$ и $\hat v_t$ --- bias-corrected оценки первых и вторых моментов градиента, $\lambda$ --- коэффициент weight decay.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Гиперпараметры базовой архитектуры из статьи «Attention Is All You Need»}
+  \label{tab:base-hparams}
+  \rowcolors{2}{AccentFaint}{white}
+  \begin{tabularx}{\linewidth}{@{}lX@{}}
+    \toprule
+    {\sffamily\bfseries Параметр} & {\sffamily\bfseries Значение} \\
+    \midrule
+    Число слоёв $L$ & 6 энкодерных + 6 декодерных \\
+    Размерность модели $d$ & 512 \\
+    Число голов $h$ & 8 \\
+    Размерность головы $d_k=d_v$ & $64$ \\
+    Размерность FFN $d_{ff}$ & 2048 \\
+    Dropout & 0.1 \\
+    Label smoothing & 0.1 \\
+    Оценка числа параметров & $\approx 65$ млн \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Применение: декодерный калькулятор}
+
+Для задачи вычисления арифметических выражений декодер-only обучается на склеенной последовательности
+\begin{equation}
+  c = \underbrace{u_1,\dots,u_m}_{\text{выражение }+\,\texttt{=}}\;
+      \underbrace{a_1,\dots,a_r,\langle\mathrm{EOS}\rangle}_{\text{ответ}},
+  \label{eq:calculator-sequence}
+\end{equation}
+где $u$ --- токены промпта, $a$ --- токены ответа (посимвольный словарь). Вход модели --- $c_{1:T-1}$, цель --- $c_{2:T}$; причинная маска позволяет токенам ответа видеть промпт и предыдущие токены ответа, но не будущие. Лосс считается только по позициям ответа:
+\begin{equation}
+  \mathcal{L}_{\mathrm{calc}}(\theta)
+  = -\frac{1}{|\mathcal{A}|}\sum_{t\in\mathcal{A}}
+    \log \operatorname{softmax}\big(z_t\big)_{c_t},
+  \label{eq:calculator-loss}
+\end{equation}
+где $\mathcal{A}$ --- позиции токенов ответа и $\langle\mathrm{EOS}\rangle$, паддинг исключается. На инференсе ответ генерируется авторегрессионно с KV-кэшем; для оценки обобщения полезно отдельно смотреть точность по длине выражения и на выражениях длиннее обучающих.
+
+\begin{summarybox}
+{\sffamily\small\bfseries\color{AccentText} ВЫВОД}\par\smallskip
+Ядро Transformer задаётся четырьмя формулами: эмбеддинг с позиционным кодированием, масштабированное внимание~\eqref{eq:attention}, многоголовое объединение~\eqref{eq:mha} и позиционный FFN~\eqref{eq:ffn}. Все остальные элементы --- маски, pre-norm residual-блоки, выходной softmax и кросс-энтропия~\eqref{eq:ce-loss} --- собирают их в encoder--decoder или decoder-only сеть. Память и время определяются квадратичным вниманием $O(n^2d)$ и линейными по длине FFN; KV-кэш ускоряет генерацию, но растёт линейно по длине и числу слоёв.
+\end{summarybox}
+
+\section*{Источники}
+\phantomsection
+\addcontentsline{toc}{section}{Источники}
+\begin{enumerate}
+  \item Vaswani A. et al. Attention Is All You Need // Advances in Neural Information Processing Systems. --- 2017. --- arXiv:1706.03762.
+  \item Xiong R. et al. On Layer Normalization in the Transformer Architecture // ICML. --- 2020. --- arXiv:2002.04745.
+  \item Su J. et al. RoFormer: Enhanced Transformer with Rotary Position Embedding. --- 2021. --- arXiv:2104.09864.
+  \item Press O., Smith N. A., Lewis M. Train Short, Test Long: Attention with Linear Biases Enables Input Length Extrapolation // ICLR. --- 2022. --- arXiv:2108.12409.
+  \item Shazeer N. GLU Variants Improve Transformer. --- 2020. --- arXiv:2002.05202.
+  \item Dao T. et al. FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness // NeurIPS. --- 2022. --- arXiv:2205.14135.
+  \item Press O., Wolf L. Using the Output Embedding to Improve Language Models // EACL. --- 2017. --- arXiv:1608.05859.
+\end{enumerate}
+
+\end{document}

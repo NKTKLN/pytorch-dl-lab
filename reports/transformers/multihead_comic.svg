@@ -1,0 +1,427 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 1600 1200">
+  <defs>
+    <style>
+      .bg { fill: #F8F9FA; }
+      .panel { fill: #FFFFFF; stroke: #1F3A5F; stroke-width: 3; }
+      .title { font-family: "Libertinus Sans", "DejaVu Sans", sans-serif; font-size: 22px; font-weight: 700; fill: #1F3A5F; }
+      .cap { font-family: "Libertinus Sans", "DejaVu Sans", sans-serif; font-size: 16px; fill: #555550; }
+      .lbl { font-family: "Libertinus Sans", "DejaVu Sans", sans-serif; font-size: 16px; fill: #1A1A18; }
+      .lblb { font-family: "Libertinus Sans", "DejaVu Sans", sans-serif; font-size: 16px; font-weight: 700; fill: #1A1A18; }
+      .small { font-family: "Libertinus Sans", "DejaVu Sans", sans-serif; font-size: 13px; fill: #666660; }
+      .math { font-family: "DejaVu Serif", "Libertinus Serif", serif; font-size: 18px; font-style: italic; fill: #1A1A18; }
+      .mathb { font-family: "DejaVu Serif", "Libertinus Serif", serif; font-size: 18px; font-weight: 700; fill: #1F3A5F; }
+      .blueline { stroke: #2F6DB5; stroke-width: 3; fill: none; }
+      .redline { stroke: #C8553D; stroke-width: 3; fill: none; }
+      .greenline { stroke: #2E8B57; stroke-width: 3; fill: none; }
+      .navyline { stroke: #1F3A5F; stroke-width: 2.5; fill: none; }
+      .boxwhite { fill: #FFFFFF; stroke: #1F3A5F; stroke-width: 2; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1F3A5F"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2F6DB5"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#C8553D"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2E8B57"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1600" height="1200"/>
+
+  <!-- ================= PANEL 1 ================= -->
+  <rect class="panel" x="40" y="40" width="745" height="545" rx="12"/>
+  <text class="title" x="65" y="78">1 · Один и тот же вход X</text>
+
+  <!-- Shared X matrix -->
+  <text class="mathb" x="135" y="145" text-anchor="middle">X</text>
+  <rect class="boxwhite" x="80" y="160" width="115" height="170" rx="8"/>
+  <!-- cells of X -->
+  <g>
+    <!-- row 1 -->
+    <rect x="95" y="176" width="19" height="27" fill="#2F6DB5" fill-opacity="0.75"/>
+    <rect x="118" y="176" width="19" height="27" fill="#C8553D" fill-opacity="0.75"/>
+    <rect x="141" y="176" width="19" height="27" fill="#2E8B57" fill-opacity="0.75"/>
+    <rect x="164" y="176" width="19" height="27" fill="#D49A2A" fill-opacity="0.75"/>
+    <!-- row 2 -->
+    <rect x="95" y="207" width="19" height="27" fill="#D49A2A" fill-opacity="0.75"/>
+    <rect x="118" y="207" width="19" height="27" fill="#2F6DB5" fill-opacity="0.75"/>
+    <rect x="141" y="207" width="19" height="27" fill="#C8553D" fill-opacity="0.75"/>
+    <rect x="164" y="207" width="19" height="27" fill="#2E8B57" fill-opacity="0.75"/>
+    <!-- row 3 -->
+    <rect x="95" y="238" width="19" height="27" fill="#2E8B57" fill-opacity="0.75"/>
+    <rect x="118" y="238" width="19" height="27" fill="#D49A2A" fill-opacity="0.75"/>
+    <rect x="141" y="238" width="19" height="27" fill="#2F6DB5" fill-opacity="0.75"/>
+    <rect x="164" y="238" width="19" height="27" fill="#C8553D" fill-opacity="0.75"/>
+    <!-- row 4 -->
+    <rect x="95" y="269" width="19" height="27" fill="#C8553D" fill-opacity="0.75"/>
+    <rect x="141" y="269" width="19" height="27" fill="#D49A2A" fill-opacity="0.75"/>
+    <rect x="164" y="269" width="19" height="27" fill="#2F6DB5" fill-opacity="0.75"/>
+    <rect x="118" y="269" width="19" height="27" fill="#2E8B57" fill-opacity="0.75"/>
+    <!-- row 5 -->
+    <rect x="95" y="300" width="19" height="20" fill="#2F6DB5" fill-opacity="0.5"/>
+    <rect x="118" y="300" width="19" height="20" fill="#C8553D" fill-opacity="0.5"/>
+    <rect x="141" y="300" width="19" height="20" fill="#2E8B57" fill-opacity="0.5"/>
+    <rect x="164" y="300" width="19" height="20" fill="#D49A2A" fill-opacity="0.5"/>
+  </g>
+  <text class="small" x="137" y="350" text-anchor="middle">одна матрица X</text>
+
+  <!-- Arrows from X to heads -->
+  <path d="M 200 205 C 250 170 285 145 338 145" class="blueline" marker-end="url(#arrowBlue)"/>
+  <path d="M 200 245 C 250 245 285 245 338 245" class="navyline" marker-end="url(#arrow)"/>
+  <path d="M 200 285 C 250 320 285 345 338 345" class="greenline" marker-end="url(#arrowGreen)"/>
+
+  <!-- Head 1 -->
+  <g transform="translate(345,105)">
+    <rect x="0" y="0" width="105" height="78" rx="16" fill="#DCE9F8" stroke="#2F6DB5" stroke-width="3"/>
+    <line x1="52" y1="0" x2="52" y2="-14" stroke="#1F3A5F" stroke-width="3"/>
+    <circle cx="52" cy="-18" r="6" fill="#2F6DB5"/>
+    <circle cx="31" cy="31" r="16" fill="#FFFFFF" stroke="#1F3A5F" stroke-width="4"/>
+    <circle cx="70" cy="31" r="16" fill="#FFFFFF" stroke="#1F3A5F" stroke-width="4"/>
+    <line x1="47" y1="31" x2="54" y2="31" stroke="#1F3A5F" stroke-width="4"/>
+    <circle cx="34" cy="32" r="5" fill="#2F6DB5"/>
+    <circle cx="66" cy="32" r="5" fill="#2F6DB5"/>
+    <path d="M 36 55 Q 52 67 68 55" stroke="#1F3A5F" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </g>
+  <text class="lblb" x="470" y="138">Голова 1</text>
+  <text class="lbl" x="470" y="160">свои веса W₁</text>
+
+  <!-- Head 2 -->
+  <g transform="translate(345,205)">
+    <rect x="0" y="0" width="105" height="78" rx="16" fill="#F8DDD7" stroke="#C8553D" stroke-width="3"/>
+    <line x1="52" y1="0" x2="52" y2="-14" stroke="#1F3A5F" stroke-width="3"/>
+    <circle cx="52" cy="-18" r="6" fill="#C8553D"/>
+    <path d="M 12 24 Q 31 12 47 26 L 47 40 Q 31 50 12 38 Z" fill="#FFFFFF" stroke="#1F3A5F" stroke-width="4"/>
+    <path d="M 58 26 Q 69 12 88 24 L 88 38 Q 69 50 58 40 Z" fill="#FFFFFF" stroke="#1F3A5F" stroke-width="4"/>
+    <line x1="47" y1="32" x2="58" y2="32" stroke="#1F3A5F" stroke-width="4"/>
+    <circle cx="32" cy="32" r="5" fill="#C8553D"/>
+    <circle cx="67" cy="32" r="5" fill="#C8553D"/>
+    <path d="M 37 57 Q 52 62 67 57" stroke="#1F3A5F" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </g>
+  <text class="lblb" x="470" y="238">Голова 2</text>
+  <text class="lbl" x="470" y="260">свои веса W₂</text>
+
+  <!-- Head 3 -->
+  <g transform="translate(345,305)">
+    <rect x="0" y="0" width="105" height="78" rx="16" fill="#DDEFE4" stroke="#2E8B57" stroke-width="3"/>
+    <line x1="52" y1="0" x2="52" y2="-14" stroke="#1F3A5F" stroke-width="3"/>
+    <circle cx="52" cy="-18" r="6" fill="#2E8B57"/>
+    <circle cx="29" cy="30" r="17" fill="#FFFFFF" stroke="#1F3A5F" stroke-width="4"/>
+    <rect x="57" y="14" width="33" height="33" rx="6" fill="#FFFFFF" stroke="#1F3A5F" stroke-width="4"/>
+    <line x1="46" y1="31" x2="57" y2="31" stroke="#1F3A5F" stroke-width="4"/>
+    <circle cx="32" cy="32" r="5" fill="#2E8B57"/>
+    <circle cx="72" cy="32" r="5" fill="#2E8B57"/>
+    <path d="M 38 57 Q 52 64 66 57" stroke="#1F3A5F" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </g>
+  <text class="lblb" x="470" y="338">Голова 3</text>
+  <text class="lbl" x="470" y="360">свои веса W₃</text>
+
+  <text class="small" x="255" y="420">тот же вход X,</text>
+  <text class="small" x="255" y="438">но разные «очки» Wᵢ</text>
+
+  <text class="cap" x="65" y="560">Вход один, но каждая голова проецирует его своими весами Wᵢ.</text>
+
+  <!-- ================= PANEL 2 ================= -->
+  <rect class="panel" x="815" y="40" width="745" height="545" rx="12"/>
+  <text class="title" x="840" y="78">2 · Разные проекции → разные Q, K, V</text>
+
+  <!-- Row 1 blue -->
+  <g transform="translate(845,118)">
+    <rect x="0" y="0" width="92" height="66" rx="14" fill="#DCE9F8" stroke="#2F6DB5" stroke-width="3"/>
+    <circle cx="27" cy="27" r="12" fill="#fff" stroke="#1F3A5F" stroke-width="3"/>
+    <circle cx="65" cy="27" r="12" fill="#fff" stroke="#1F3A5F" stroke-width="3"/>
+    <line x1="42" y1="27" x2="50" y2="27" stroke="#1F3A5F" stroke-width="3"/>
+    <circle cx="29" cy="28" r="4" fill="#2F6DB5"/>
+    <circle cx="63" cy="28" r="4" fill="#2F6DB5"/>
+    <path d="M 33 48 Q 46 55 59 48" stroke="#1F3A5F" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </g>
+  <text class="lblb" x="950" y="148">Голова 1</text>
+  <text class="small" x="950" y="168">W₁</text>
+  <path d="M 1015 150 L 1085 150" class="blueline" marker-end="url(#arrowBlue)"/>
+  <rect x="1095" y="122" width="72" height="52" rx="8" fill="#2F6DB5" fill-opacity="0.45" stroke="#2F6DB5" stroke-width="2"/>
+  <text class="mathb" x="1131" y="155" text-anchor="middle">Q₁</text>
+  <rect x="1177" y="122" width="72" height="52" rx="8" fill="#2F6DB5" fill-opacity="0.65" stroke="#2F6DB5" stroke-width="2"/>
+  <text class="mathb" x="1213" y="155" text-anchor="middle">K₁</text>
+  <rect x="1259" y="122" width="72" height="52" rx="8" fill="#2F6DB5" fill-opacity="0.85" stroke="#2F6DB5" stroke-width="2"/>
+  <text class="mathb" x="1295" y="155" text-anchor="middle">V₁</text>
+
+  <!-- Row 2 red -->
+  <g transform="translate(845,225)">
+    <rect x="0" y="0" width="92" height="66" rx="14" fill="#F8DDD7" stroke="#C8553D" stroke-width="3"/>
+    <path d="M 12 20 Q 27 10 41 22 L 41 35 Q 27 45 12 35 Z" fill="#fff" stroke="#1F3A5F" stroke-width="3"/>
+    <path d="M 51 22 Q 59 10 76 20 L 76 35 Q 59 45 51 35 Z" fill="#fff" stroke="#1F3A5F" stroke-width="3"/>
+    <line x1="41" y1="28" x2="51" y2="28" stroke="#1F3A5F" stroke-width="3"/>
+    <circle cx="28" cy="28" r="4" fill="#C8553D"/>
+    <circle cx="60" cy="28" r="4" fill="#C8553D"/>
+    <path d="M 35 49 Q 46 55 57 49" stroke="#1F3A5F" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </g>
+  <text class="lblb" x="950" y="255">Голова 2</text>
+  <text class="small" x="950" y="275">W₂</text>
+  <path d="M 1015 257 L 1085 257" class="redline" marker-end="url(#arrowRed)"/>
+  <rect x="1095" y="229" width="72" height="52" rx="8" fill="#C8553D" fill-opacity="0.45" stroke="#C8553D" stroke-width="2"/>
+  <text class="mathb" x="1131" y="262" text-anchor="middle">Q₂</text>
+  <rect x="1177" y="229" width="72" height="52" rx="8" fill="#C8553D" fill-opacity="0.65" stroke="#C8553D" stroke-width="2"/>
+  <text class="mathb" x="1213" y="262" text-anchor="middle">K₂</text>
+  <rect x="1259" y="229" width="72" height="52" rx="8" fill="#C8553D" fill-opacity="0.85" stroke="#C8553D" stroke-width="2"/>
+  <text class="mathb" x="1295" y="262" text-anchor="middle">V₂</text>
+
+  <!-- Row 3 green -->
+  <g transform="translate(845,332)">
+    <rect x="0" y="0" width="92" height="66" rx="14" fill="#DDEFE4" stroke="#2E8B57" stroke-width="3"/>
+    <circle cx="26" cy="27" r="13" fill="#fff" stroke="#1F3A5F" stroke-width="3"/>
+    <rect x="50" y="13" width="25" height="25" rx="5" fill="#fff" stroke="#1F3A5F" stroke-width="3"/>
+    <line x1="39" y1="28" x2="50" y2="28" stroke="#1F3A5F" stroke-width="3"/>
+    <circle cx="28" cy="28" r="4" fill="#2E8B57"/>
+    <circle cx="62" cy="28" r="4" fill="#2E8B57"/>
+    <path d="M 34 48 Q 46 56 58 48" stroke="#1F3A5F" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </g>
+  <text class="lblb" x="950" y="362">Голова 3</text>
+  <text class="small" x="950" y="382">W₃</text>
+  <path d="M 1015 364 L 1085 364" class="greenline" marker-end="url(#arrowGreen)"/>
+  <rect x="1095" y="336" width="72" height="52" rx="8" fill="#2E8B57" fill-opacity="0.45" stroke="#2E8B57" stroke-width="2"/>
+  <text class="mathb" x="1131" y="369" text-anchor="middle">Q₃</text>
+  <rect x="1177" y="336" width="72" height="52" rx="8" fill="#2E8B57" fill-opacity="0.65" stroke="#2E8B57" stroke-width="2"/>
+  <text class="mathb" x="1213" y="369" text-anchor="middle">K₃</text>
+  <rect x="1259" y="336" width="72" height="52" rx="8" fill="#2E8B57" fill-opacity="0.85" stroke="#2E8B57" stroke-width="2"/>
+  <text class="mathb" x="1295" y="369" text-anchor="middle">V₃</text>
+
+  <!-- input note -->
+  <rect x="1245" y="455" width="185" height="55" rx="8" fill="#F2F3F5" stroke="#C0C8D2" stroke-width="1.5"/>
+  <text class="small" x="1337" y="478" text-anchor="middle">на вход всем — X;</text>
+  <text class="small" x="1337" y="497" text-anchor="middle">отличаются только Wᵢ</text>
+
+  <text class="cap" x="840" y="560">Один X, разные матрицы проекций — на выходе разные тройки Q, K, V.</text>
+
+  <!-- ================= PANEL 3 ================= -->
+  <rect class="panel" x="40" y="615" width="745" height="545" rx="12"/>
+  <text class="title" x="65" y="653">3 · Каждая голова считает внимание отдельно</text>
+
+  <!-- helper: column grids -->
+  <!-- Head 1 blue -->
+  <text class="lblb" x="142" y="688" text-anchor="middle">Голова 1</text>
+  <g transform="translate(90,700)">
+    <!-- top 4x4 score grid -->
+    <rect x="0" y="0" width="104" height="104" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+    <g stroke="#C0C8D2" stroke-width="1">
+      <line x1="26" y1="0" x2="26" y2="104"/><line x1="52" y1="0" x2="52" y2="104"/><line x1="78" y1="0" x2="78" y2="104"/>
+      <line x1="0" y1="26" x2="104" y2="26"/><line x1="0" y1="52" x2="104" y2="52"/><line x1="0" y1="78" x2="104" y2="78"/>
+    </g>
+    <rect x="2" y="2" width="22" height="22" fill="#2F6DB5" fill-opacity="0.9"/>
+    <rect x="28" y="2" width="22" height="22" fill="#2F6DB5" fill-opacity="0.25"/>
+    <rect x="54" y="2" width="22" height="22" fill="#2F6DB5" fill-opacity="0.35"/>
+    <rect x="80" y="2" width="22" height="22" fill="#2F6DB5" fill-opacity="0.20"/>
+    <rect x="2" y="28" width="22" height="22" fill="#2F6DB5" fill-opacity="0.65"/>
+    <rect x="28" y="28" width="22" height="22" fill="#2F6DB5" fill-opacity="0.85"/>
+    <rect x="54" y="28" width="22" height="22" fill="#2F6DB5" fill-opacity="0.30"/>
+    <rect x="80" y="28" width="22" height="22" fill="#2F6DB5" fill-opacity="0.45"/>
+    <rect x="2" y="54" width="22" height="22" fill="#2F6DB5" fill-opacity="0.50"/>
+    <rect x="28" y="54" width="22" height="22" fill="#2F6DB5" fill-opacity="0.30"/>
+    <rect x="54" y="54" width="22" height="22" fill="#2F6DB5" fill-opacity="0.80"/>
+    <rect x="80" y="54" width="22" height="22" fill="#2F6DB5" fill-opacity="0.25"/>
+    <rect x="2" y="80" width="22" height="22" fill="#2F6DB5" fill-opacity="0.40"/>
+    <rect x="28" y="80" width="22" height="22" fill="#2F6DB5" fill-opacity="0.55"/>
+    <rect x="54" y="80" width="22" height="22" fill="#2F6DB5" fill-opacity="0.20"/>
+    <rect x="80" y="80" width="22" height="22" fill="#2F6DB5" fill-opacity="0.90"/>
+  </g>
+  <line x1="142" y1="810" x2="142" y2="852" class="blueline" marker-end="url(#arrowBlue)"/>
+  <text class="small" x="150" y="838">softmax</text>
+  <g transform="translate(90,865)">
+    <rect x="0" y="0" width="104" height="104" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+    <g stroke="#C0C8D2" stroke-width="1">
+      <line x1="26" y1="0" x2="26" y2="104"/><line x1="52" y1="0" x2="52" y2="104"/><line x1="78" y1="0" x2="78" y2="104"/>
+      <line x1="0" y1="26" x2="104" y2="26"/><line x1="0" y1="52" x2="104" y2="52"/><line x1="0" y1="78" x2="104" y2="78"/>
+    </g>
+    <rect x="2" y="2" width="22" height="22" fill="#2F6DB5" fill-opacity="0.85"/>
+    <rect x="2" y="28" width="22" height="22" fill="#2F6DB5" fill-opacity="0.55"/>
+    <rect x="28" y="28" width="22" height="22" fill="#2F6DB5" fill-opacity="0.80"/>
+    <rect x="2" y="54" width="22" height="22" fill="#2F6DB5" fill-opacity="0.45"/>
+    <rect x="28" y="54" width="22" height="22" fill="#2F6DB5" fill-opacity="0.25"/>
+    <rect x="54" y="54" width="22" height="22" fill="#2F6DB5" fill-opacity="0.70"/>
+    <rect x="2" y="80" width="22" height="22" fill="#2F6DB5" fill-opacity="0.35"/>
+    <rect x="28" y="80" width="22" height="22" fill="#2F6DB5" fill-opacity="0.50"/>
+    <rect x="54" y="80" width="22" height="22" fill="#2F6DB5" fill-opacity="0.20"/>
+    <rect x="80" y="80" width="22" height="22" fill="#2F6DB5" fill-opacity="0.80"/>
+  </g>
+
+  <!-- Head 2 red -->
+  <text class="lblb" x="382" y="688" text-anchor="middle">Голова 2</text>
+  <g transform="translate(330,700)">
+    <rect x="0" y="0" width="104" height="104" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+    <g stroke="#C0C8D2" stroke-width="1">
+      <line x1="26" y1="0" x2="26" y2="104"/><line x1="52" y1="0" x2="52" y2="104"/><line x1="78" y1="0" x2="78" y2="104"/>
+      <line x1="0" y1="26" x2="104" y2="26"/><line x1="0" y1="52" x2="104" y2="52"/><line x1="0" y1="78" x2="104" y2="78"/>
+    </g>
+    <rect x="2" y="2" width="22" height="22" fill="#C8553D" fill-opacity="0.35"/>
+    <rect x="28" y="2" width="22" height="22" fill="#C8553D" fill-opacity="0.80"/>
+    <rect x="54" y="2" width="22" height="22" fill="#C8553D" fill-opacity="0.25"/>
+    <rect x="80" y="2" width="22" height="22" fill="#C8553D" fill-opacity="0.65"/>
+    <rect x="2" y="28" width="22" height="22" fill="#C8553D" fill-opacity="0.70"/>
+    <rect x="28" y="28" width="22" height="22" fill="#C8553D" fill-opacity="0.30"/>
+    <rect x="54" y="28" width="22" height="22" fill="#C8553D" fill-opacity="0.85"/>
+    <rect x="80" y="28" width="22" height="22" fill="#C8553D" fill-opacity="0.40"/>
+    <rect x="2" y="54" width="22" height="22" fill="#C8553D" fill-opacity="0.25"/>
+    <rect x="28" y="54" width="22" height="22" fill="#C8553D" fill-opacity="0.50"/>
+    <rect x="54" y="54" width="22" height="22" fill="#C8553D" fill-opacity="0.30"/>
+    <rect x="80" y="54" width="22" height="22" fill="#C8553D" fill-opacity="0.90"/>
+    <rect x="2" y="80" width="22" height="22" fill="#C8553D" fill-opacity="0.85"/>
+    <rect x="28" y="80" width="22" height="22" fill="#C8553D" fill-opacity="0.20"/>
+    <rect x="54" y="80" width="22" height="22" fill="#C8553D" fill-opacity="0.55"/>
+    <rect x="80" y="80" width="22" height="22" fill="#C8553D" fill-opacity="0.45"/>
+  </g>
+  <line x1="382" y1="810" x2="382" y2="852" class="redline" marker-end="url(#arrowRed)"/>
+  <text class="small" x="390" y="838">softmax</text>
+  <g transform="translate(330,865)">
+    <rect x="0" y="0" width="104" height="104" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+    <g stroke="#C0C8D2" stroke-width="1">
+      <line x1="26" y1="0" x2="26" y2="104"/><line x1="52" y1="0" x2="52" y2="104"/><line x1="78" y1="0" x2="78" y2="104"/>
+      <line x1="0" y1="26" x2="104" y2="26"/><line x1="0" y1="52" x2="104" y2="52"/><line x1="0" y1="78" x2="104" y2="78"/>
+    </g>
+    <rect x="2" y="2" width="22" height="22" fill="#C8553D" fill-opacity="0.30"/>
+    <rect x="28" y="2" width="22" height="22" fill="#C8553D" fill-opacity="0.75"/>
+    <rect x="2" y="28" width="22" height="22" fill="#C8553D" fill-opacity="0.60"/>
+    <rect x="28" y="28" width="22" height="22" fill="#C8553D" fill-opacity="0.25"/>
+    <rect x="54" y="28" width="22" height="22" fill="#C8553D" fill-opacity="0.80"/>
+    <rect x="2" y="54" width="22" height="22" fill="#C8553D" fill-opacity="0.20"/>
+    <rect x="28" y="54" width="22" height="22" fill="#C8553D" fill-opacity="0.45"/>
+    <rect x="54" y="54" width="22" height="22" fill="#C8553D" fill-opacity="0.30"/>
+    <rect x="80" y="54" width="22" height="22" fill="#C8553D" fill-opacity="0.85"/>
+    <rect x="2" y="80" width="22" height="22" fill="#C8553D" fill-opacity="0.70"/>
+    <rect x="28" y="80" width="22" height="22" fill="#C8553D" fill-opacity="0.30"/>
+    <rect x="54" y="80" width="22" height="22" fill="#C8553D" fill-opacity="0.65"/>
+    <rect x="80" y="80" width="22" height="22" fill="#C8553D" fill-opacity="0.35"/>
+  </g>
+
+  <!-- Head 3 green -->
+  <text class="lblb" x="622" y="688" text-anchor="middle">Голова 3</text>
+  <g transform="translate(570,700)">
+    <rect x="0" y="0" width="104" height="104" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+    <g stroke="#C0C8D2" stroke-width="1">
+      <line x1="26" y1="0" x2="26" y2="104"/><line x1="52" y1="0" x2="52" y2="104"/><line x1="78" y1="0" x2="78" y2="104"/>
+      <line x1="0" y1="26" x2="104" y2="26"/><line x1="0" y1="52" x2="104" y2="52"/><line x1="0" y1="78" x2="104" y2="78"/>
+    </g>
+    <rect x="2" y="2" width="22" height="22" fill="#2E8B57" fill-opacity="0.55"/>
+    <rect x="28" y="2" width="22" height="22" fill="#2E8B57" fill-opacity="0.25"/>
+    <rect x="54" y="2" width="22" height="22" fill="#2E8B57" fill-opacity="0.75"/>
+    <rect x="80" y="2" width="22" height="22" fill="#2E8B57" fill-opacity="0.30"/>
+    <rect x="2" y="28" width="22" height="22" fill="#2E8B57" fill-opacity="0.30"/>
+    <rect x="28" y="28" width="22" height="22" fill="#2E8B57" fill-opacity="0.70"/>
+    <rect x="54" y="28" width="22" height="22" fill="#2E8B57" fill-opacity="0.40"/>
+    <rect x="80" y="28" width="22" height="22" fill="#2E8B57" fill-opacity="0.85"/>
+    <rect x="2" y="54" width="22" height="22" fill="#2E8B57" fill-opacity="0.80"/>
+    <rect x="28" y="54" width="22" height="22" fill="#2E8B57" fill-opacity="0.35"/>
+    <rect x="54" y="54" width="22" height="22" fill="#2E8B57" fill-opacity="0.25"/>
+    <rect x="80" y="54" width="22" height="22" fill="#2E8B57" fill-opacity="0.55"/>
+    <rect x="2" y="80" width="22" height="22" fill="#2E8B57" fill-opacity="0.25"/>
+    <rect x="28" y="80" width="22" height="22" fill="#2E8B57" fill-opacity="0.60"/>
+    <rect x="54" y="80" width="22" height="22" fill="#2E8B57" fill-opacity="0.90"/>
+    <rect x="80" y="80" width="22" height="22" fill="#2E8B57" fill-opacity="0.35"/>
+  </g>
+  <line x1="622" y1="810" x2="622" y2="852" class="greenline" marker-end="url(#arrowGreen)"/>
+  <text class="small" x="630" y="838">softmax</text>
+  <g transform="translate(570,865)">
+    <rect x="0" y="0" width="104" height="104" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+    <g stroke="#C0C8D2" stroke-width="1">
+      <line x1="26" y1="0" x2="26" y2="104"/><line x1="52" y1="0" x2="52" y2="104"/><line x1="78" y1="0" x2="78" y2="104"/>
+      <line x1="0" y1="26" x2="104" y2="26"/><line x1="0" y1="52" x2="104" y2="52"/><line x1="0" y1="78" x2="104" y2="78"/>
+    </g>
+    <rect x="2" y="2" width="22" height="22" fill="#2E8B57" fill-opacity="0.45"/>
+    <rect x="28" y="2" width="22" height="22" fill="#2E8B57" fill-opacity="0.85"/>
+    <rect x="2" y="28" width="22" height="22" fill="#2E8B57" fill-opacity="0.70"/>
+    <rect x="28" y="28" width="22" height="22" fill="#2E8B57" fill-opacity="0.30"/>
+    <rect x="54" y="28" width="22" height="22" fill="#2E8B57" fill-opacity="0.55"/>
+    <rect x="80" y="28" width="22" height="22" fill="#2E8B57" fill-opacity="0.25"/>
+    <rect x="2" y="54" width="22" height="22" fill="#2E8B57" fill-opacity="0.20"/>
+    <rect x="28" y="54" width="22" height="22" fill="#2E8B57" fill-opacity="0.60"/>
+    <rect x="54" y="54" width="22" height="22" fill="#2E8B57" fill-opacity="0.40"/>
+    <rect x="80" y="54" width="22" height="22" fill="#2E8B57" fill-opacity="0.80"/>
+    <rect x="2" y="80" width="22" height="22" fill="#2E8B57" fill-opacity="0.75"/>
+    <rect x="28" y="80" width="22" height="22" fill="#2E8B57" fill-opacity="0.40"/>
+    <rect x="54" y="80" width="22" height="22" fill="#2E8B57" fill-opacity="0.25"/>
+    <rect x="80" y="80" width="22" height="22" fill="#2E8B57" fill-opacity="0.70"/>
+  </g>
+
+  <text class="small" x="142" y="992" text-anchor="middle">оценки → веса A₁</text>
+  <text class="small" x="382" y="992" text-anchor="middle">оценки → веса A₂</text>
+  <text class="small" x="622" y="992" text-anchor="middle">оценки → веса A₃</text>
+
+  <text class="cap" x="65" y="1050">Три независимых внимания считаются параллельно;</text>
+  <text class="cap" x="65" y="1072">цвета не смешиваются между головами.</text>
+
+  <!-- ================= PANEL 4 ================= -->
+  <rect class="panel" x="815" y="615" width="745" height="545" rx="12"/>
+  <text class="title" x="840" y="653">4 · concat и W^O смешивают головы</text>
+
+  <!-- head output bars -->
+  <text class="lblb" x="850" y="700">голова 1</text>
+  <rect x="850" y="708" width="108" height="34" rx="6" fill="#2F6DB5" fill-opacity="0.65" stroke="#2F6DB5" stroke-width="2"/>
+  <line x1="886" y1="708" x2="886" y2="742" stroke="#FFFFFF" stroke-width="1.5"/>
+  <line x1="922" y1="708" x2="922" y2="742" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text class="small" x="904" y="730" text-anchor="middle" fill="#FFFFFF">A₁V₁</text>
+
+  <text class="lblb" x="850" y="780">голова 2</text>
+  <rect x="850" y="788" width="108" height="34" rx="6" fill="#C8553D" fill-opacity="0.65" stroke="#C8553D" stroke-width="2"/>
+  <line x1="886" y1="788" x2="886" y2="822" stroke="#FFFFFF" stroke-width="1.5"/>
+  <line x1="922" y1="788" x2="922" y2="822" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text class="small" x="904" y="810" text-anchor="middle" fill="#FFFFFF">A₂V₂</text>
+
+  <text class="lblb" x="850" y="860">голова 3</text>
+  <rect x="850" y="868" width="108" height="34" rx="6" fill="#2E8B57" fill-opacity="0.65" stroke="#2E8B57" stroke-width="2"/>
+  <line x1="886" y1="868" x2="886" y2="902" stroke="#FFFFFF" stroke-width="1.5"/>
+  <line x1="922" y1="868" x2="922" y2="902" stroke="#FFFFFF" stroke-width="1.5"/>
+  <text class="small" x="904" y="890" text-anchor="middle" fill="#FFFFFF">A₃V₃</text>
+
+  <!-- arrows to concat -->
+  <path d="M 964 725 C 990 725 990 760 1010 770" class="blueline" marker-end="url(#arrowBlue)"/>
+  <path d="M 964 805 L 1005 805" class="redline" marker-end="url(#arrowRed)"/>
+  <path d="M 964 885 C 990 885 990 850 1010 840" class="greenline" marker-end="url(#arrowGreen)"/>
+
+  <!-- concat funnel box -->
+  <rect x="1015" y="725" width="132" height="160" rx="10" fill="#F2F3F5" stroke="#1F3A5F" stroke-width="2.5"/>
+  <text class="lblb" x="1081" y="795" text-anchor="middle">concat</text>
+  <text class="small" x="1081" y="815" text-anchor="middle">склеить в один</text>
+  <path d="M 1028 745 L 1060 745 L 1060 735 L 1102 735 L 1102 745 L 1134 745" stroke="#2F6DB5" stroke-width="4" fill="none"/>
+  <path d="M 1028 805 L 1060 805 L 1060 795 L 1102 795 L 1102 805 L 1134 805" stroke="#C8553D" stroke-width="4" fill="none"/>
+  <path d="M 1028 865 L 1060 865 L 1060 855 L 1102 855 L 1102 865 L 1134 865" stroke="#2E8B57" stroke-width="4" fill="none"/>
+
+  <!-- arrow to concatenated vector -->
+  <path d="M 1150 805 L 1185 805" class="navyline" marker-end="url(#arrow)"/>
+  <text class="small" x="1260" y="772">склеенный вектор 9 ячеек</text>
+  <!-- long vector 9 cells -->
+  <g transform="translate(1190,788)">
+    <rect x="0" y="0" width="234" height="34" rx="4" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+    <rect x="1" y="1" width="25" height="32" fill="#2F6DB5" fill-opacity="0.65"/>
+    <rect x="27" y="1" width="25" height="32" fill="#2F6DB5" fill-opacity="0.80"/>
+    <rect x="53" y="1" width="25" height="32" fill="#2F6DB5" fill-opacity="0.95"/>
+    <rect x="79" y="1" width="25" height="32" fill="#C8553D" fill-opacity="0.65"/>
+    <rect x="105" y="1" width="25" height="32" fill="#C8553D" fill-opacity="0.80"/>
+    <rect x="131" y="1" width="25" height="32" fill="#C8553D" fill-opacity="0.95"/>
+    <rect x="157" y="1" width="25" height="32" fill="#2E8B57" fill-opacity="0.65"/>
+    <rect x="183" y="1" width="25" height="32" fill="#2E8B57" fill-opacity="0.80"/>
+    <rect x="209" y="1" width="24" height="32" fill="#2E8B57" fill-opacity="0.95"/>
+  </g>
+
+  <!-- arrow down to W^O -->
+  <path d="M 1307 828 L 1307 870" class="navyline" marker-end="url(#arrow)"/>
+  <rect x="1227" y="875" width="160" height="58" rx="8" fill="#DCE9F8" stroke="#1F3A5F" stroke-width="2.5"/>
+  <text class="mathb" x="1307" y="912" text-anchor="middle" font-size="24">W<tspan baseline-shift="super" font-size="16">O</tspan></text>
+
+  <!-- arrow to output -->
+  <path d="M 1390 904 L 1430 904" class="navyline" marker-end="url(#arrow)"/>
+  <text class="small" x="1457" y="872" text-anchor="middle">выход</text>
+  <g transform="translate(1436,884)">
+    <rect x="0" y="0" width="96" height="40" rx="4" fill="#fff" stroke="#1F3A5F" stroke-width="2"/>
+    <rect x="1" y="1" width="15" height="38" fill="#6D84A8"/>
+    <rect x="17" y="1" width="15" height="38" fill="#8C6A7E"/>
+    <rect x="33" y="1" width="15" height="38" fill="#5E8670"/>
+    <rect x="49" y="1" width="15" height="38" fill="#6D84A8"/>
+    <rect x="65" y="1" width="15" height="38" fill="#8C6A7E"/>
+    <rect x="81" y="1" width="14" height="38" fill="#5E8670"/>
+  </g>
+
+  <text class="cap" x="840" y="1035">concat собирает выходы голов в один вектор,</text>
+  <text class="cap" x="840" y="1057">а W^O линейно смешивает информацию всех голов.</text>
+
+</svg>
