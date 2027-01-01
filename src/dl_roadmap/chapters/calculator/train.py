@@ -329,7 +329,7 @@ def _save_plots(
 
 def main() -> None:
     """Load config, configure logging, and run calculator training."""
-    config_loader = LoadConfig("configs/10_transformer_calculator.yaml")
+    config_loader = LoadConfig("configs/11_transformer_calculator.yaml")
     config = config_loader.config
 
     setup_logger(LoggerConfig(**config.get("logging", {})))

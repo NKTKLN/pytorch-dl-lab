@@ -1,4 +1,4 @@
-experiment_name: 10_transformer_calculator
+experiment_name: 11_transformer_calculator
 
 seed: 42
 
@@ -36,7 +36,7 @@ training:
   warmup_steps: 500
   grad_clip_norm: 1.0
   label_smoothing: 0.0
-  checkpoint_dir: checkpoints/10_transformer_calculator
+  checkpoint_dir: checkpoints/11_transformer_calculator
   checkpoint_every: 1
   model_path: model/transformer_calculator.pt
   show_progress: true
@@ -48,4 +48,4 @@ visualization:
 logging:
   disable_logging: false
   log_level: INFO
-  log_path: logs/10_transformer_calculator/train.log
+  log_path: logs/11_transformer_calculator/train.log
