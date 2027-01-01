@@ -150,3 +150,10 @@ tasks:
       PYTHONPATH: src
     cmds:
       - uv run python -m dl_roadmap.chapters.fashion_cnn.train
+
+  train:calculator:
+    desc: Train the decoder-only Transformer calculator
+    env:
+      PYTHONPATH: src
+    cmds:
+      - uv run python -m dl_roadmap.chapters.calculator.train
