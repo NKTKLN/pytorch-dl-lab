@@ -7,8 +7,11 @@ import torch
 from flint import beam_search
 from torch import nn
 
-from dl_roadmap.layers.positional import PositionalEncoding
-from dl_roadmap.layers.transformer import TransformerDecoder, TransformerEncoder
+from dl_roadmap.layers.transformers.positional import PositionalEncoding
+from dl_roadmap.layers.transformers.transformer import (
+    TransformerDecoder,
+    TransformerEncoder,
+)
 
 
 class Summarizer(nn.Module):

@@ -4,7 +4,7 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
-from dl_roadmap.layers.attention import MultiHeadAttention
+from dl_roadmap.layers.transformers.attention import MultiHeadAttention
 
 
 class FFN(nn.Module):
@@ -240,6 +240,7 @@ class TransformerEncoder(nn.Module):
         """
         for layer in self.layers:
             x = layer(x, key_padding_mask=key_padding_mask)
+
         normalized: torch.Tensor = self.norm(x)
 
         return normalized
@@ -304,6 +305,7 @@ class TransformerDecoder(nn.Module):
                 tgt_key_padding_mask=tgt_key_padding_mask,
                 memory_key_padding_mask=memory_key_padding_mask,
             )
+
         normalized: torch.Tensor = self.norm(x)
 
         return normalized

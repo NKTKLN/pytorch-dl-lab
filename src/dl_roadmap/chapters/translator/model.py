@@ -5,7 +5,7 @@ import torch
 from torch import nn
 from torch.nn.utils.rnn import pack_padded_sequence, pad_packed_sequence
 
-from dl_roadmap.layers.attention import BahdanauAttention
+from dl_roadmap.layers.bahdanau import BahdanauAttention
 
 
 class EncoderRNN(nn.Module):
