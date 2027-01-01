@@ -1,0 +1,51 @@
+experiment_name: 10_transformer_calculator
+
+seed: 42
+
+data:
+  min_number: 10
+  max_number: 99
+  min_answer_digits: 3
+  train:
+    num_leaves: [2, 3, 4]
+    count: [20000, 30000, 20000]
+  val:
+    num_leaves: 4
+    count: 5000
+  test:
+    num_leaves: 4
+    count: 5000
+  test_ood:
+    num_leaves: 6
+    count: 2000
+  batch_size: 64
+
+model:
+  model_dim: 256
+  num_heads: 8
+  num_decoder_layers: 4
+  ffn_dim: 1024
+  dropout: 0.1
+  max_length: 1024
+  use_weight_tying: true
+
+training:
+  epochs: 10
+  learning_rate: 0.0003
+  weight_decay: 0.01
+  warmup_steps: 200
+  grad_clip_norm: 1.0
+  label_smoothing: 0.1
+  checkpoint_dir: checkpoints/10_transformer_calculator
+  checkpoint_every: 1
+  model_path: model/transformer_calculator.pt
+  show_progress: true
+
+visualization:
+  figures_dir: reports/figures
+  show_fig: false
+
+logging:
+  disable_logging: false
+  log_level: INFO
+  log_path: logs/10_transformer_calculator/train.log
