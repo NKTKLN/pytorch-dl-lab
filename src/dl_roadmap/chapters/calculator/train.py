@@ -8,6 +8,7 @@ import torch
 from flint import (
     NullProgress,
     OptimizationConfig,
+    TorchLRSchedule,
     TqdmProgress,
     Trainer,
     Warmup,
@@ -197,9 +198,9 @@ def _run_training(  # noqa: PLR0913
             model_dim, num_heads, num_decoder_layers, ffn_dim, dropout,
             max_length, use_weight_tying.
         training_config: Training section of the experiment config with keys:
-            epochs, learning_rate, weight_decay, warmup_steps, grad_clip_norm,
-            label_smoothing, checkpoint_dir, checkpoint_every, model_path,
-            show_progress.
+            epochs, learning_rate, weight_decay, warmup_steps, cosine_decay,
+            grad_clip_norm, label_smoothing, checkpoint_dir, checkpoint_every,
+            model_path, show_progress.
         data_config: Data section with batch_size.
         seed: Shared seed for distributed shuffling.
 
@@ -237,10 +238,37 @@ def _run_training(  # noqa: PLR0913
     label_smoothing = float(training_config.get("label_smoothing", 0.1))
     loss = make_token_loss(pad_id, label_smoothing=label_smoothing)
 
-    scheduler: Warmup | None = None
+    batch_size = int(data_config.get("batch_size", 64))
+    collate_fn = make_collate_fn(pad_id)
+    train_loader = run.loader(
+        train_dataset,
+        batch_size=batch_size,
+        shuffle=True,
+        seed=seed,
+        collate_fn=collate_fn,
+    )
+    val_loader = run.loader(
+        val_dataset,
+        batch_size=batch_size,
+        shuffle=False,
+        collate_fn=collate_fn,
+    )
+
+    epochs = int(training_config.get("epochs", 1))
+    scheduler: Warmup | TorchLRSchedule | None = None
     warmup_steps = int(training_config.get("warmup_steps", 0))
+    if training_config.get("cosine_decay", False):
+        decay_steps = epochs * len(train_loader) - warmup_steps
+        if decay_steps <= 0:
+            raise ValueError(
+                "Cosine decay requires more training steps than warmup steps"
+            )
+        scheduler = TorchLRSchedule(
+            torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=decay_steps),
+            every="step",
+        )
     if warmup_steps > 0:
-        scheduler = Warmup(optimizer, warmup_steps)
+        scheduler = Warmup(optimizer, warmup_steps, then=scheduler)
 
     optimization_config = OptimizationConfig(
         grad_clip_norm=training_config.get("grad_clip_norm", 1.0),
@@ -266,27 +294,11 @@ def _run_training(  # noqa: PLR0913
         progress=TqdmProgress() if show_progress else NullProgress(),
     )
 
-    batch_size = int(data_config.get("batch_size", 64))
-    collate_fn = make_collate_fn(pad_id)
-    train_loader = run.loader(
-        train_dataset,
-        batch_size=batch_size,
-        shuffle=True,
-        seed=seed,
-        collate_fn=collate_fn,
-    )
-    val_loader = run.loader(
-        val_dataset,
-        batch_size=batch_size,
-        shuffle=False,
-        collate_fn=collate_fn,
-    )
-
     checkpoint_dir = training_config.get("checkpoint_dir", "")
     trainer.fit(
         train_loader,
         val_loader,
-        schedule=DistributedEpochSchedule(int(training_config.get("epochs", 1))),
+        schedule=DistributedEpochSchedule(epochs),
         checkpointer=(
             DistributedCheckpointer(
                 checkpoint_dir, int(training_config.get("checkpoint_every", 1))
