@@ -101,6 +101,12 @@ uv sync --all-groups
 uv run pre-commit install --install-hooks
 ```
 
+> [!NOTE]
+> **Tesla V100 (Volta, `sm_70`)**. On Linux x86-64, `uv` installs PyTorch
+> `2.14.1+cu126` and torchvision `0.29.1+cu126` from the CUDA 12.6 index.
+> The PyTorch `2.15.0+cu132` build lacks V100 kernels. If you already have
+> an environment, run `uv sync --locked` after pulling these changes.
+
 Start with `notebooks/01_tensor_practice.ipynb` and follow the chapter numbers.
 Datasets from torchvision and Hugging Face are downloaded automatically on the
 first run.

@@ -102,6 +102,12 @@ uv sync --all-groups
 uv run pre-commit install --install-hooks
 ```
 
+> [!NOTE]
+> **Tesla V100 (Volta, `sm_70`)**. В Linux на x86-64 `uv` устанавливает
+> PyTorch `2.14.1+cu126` и torchvision `0.29.1+cu126` из индекса CUDA 12.6.
+> В сборке PyTorch `2.15.0+cu132` нет ядер для V100. Если окружение уже
+> создано, после обновления репозитория выполните `uv sync --locked`.
+
 Начинать лучше с `notebooks/01_tensor_practice.ipynb`, а дальше идти по номерам
 глав. Датасеты torchvision и Hugging Face скачаются автоматически при первом
 запуске.
