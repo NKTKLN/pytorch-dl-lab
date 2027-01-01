@@ -1,7 +1,5 @@
 """Positional encodings for sequence models."""
 
-import math
-
 import torch
 from torch import nn
 
@@ -21,9 +19,8 @@ class PositionalEncoding(nn.Module):
         super().__init__()
 
         position = torch.arange(max_length, dtype=torch.float32).unsqueeze(1)
-        frequencies = torch.exp(
-            torch.arange(0, model_dim, 2, dtype=torch.float32)
-            * (-math.log(10000.0) / model_dim)
+        frequencies = 10000.0 ** (
+            -torch.arange(0, model_dim, 2, dtype=torch.float32) / model_dim
         )
 
         pe_matrix = torch.zeros(max_length, model_dim, dtype=torch.float32)
