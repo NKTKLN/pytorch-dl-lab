@@ -12,7 +12,7 @@ training:
   checkpoint_dir: checkpoints/03_cnn_fashion_mnist
   checkpoint_every: 1
   show_progress: true
-  model_path: models/cnn_fashion_mnist.pt
+  model_path: model/cnn_fashion_mnist.pt
 
 visualization:
   figures_dir: reports/figures

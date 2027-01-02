@@ -317,7 +317,7 @@ def _run_training(  # noqa: PLR0913
     model_path = (
         training_config["trace_model_path"]
         if with_trace
-        else training_config.get("model_path", "models/transformer_calculator.pt")
+        else training_config.get("model_path", "model/transformer_calculator.pt")
     )
     trainer.fit(
         train_loader,

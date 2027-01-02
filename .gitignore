@@ -95,8 +95,6 @@ reports/figures/*
 !reports/figures/.gitkeep
 output/
 model/
-/models/*
-!/models/.gitkeep
 runs/                # e.g. for TensorBoard or wandb
 
 # ========================
