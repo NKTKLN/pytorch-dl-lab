@@ -38,11 +38,11 @@ training:
   cosine_decay: true
   grad_clip_norm: 1.0
   label_smoothing: 0.0
-  checkpoint_dir: checkpoints/11_transformer_calculator_6l
-  trace_checkpoint_dir: checkpoints/11_transformer_calculator_6l_trace
+  checkpoint_dir: checkpoints/11_transformer_calculator
+  trace_checkpoint_dir: checkpoints/11_transformer_calculator_trace
   checkpoint_every: 1
-  model_path: model/transformer_calculator_6l.pt
-  trace_model_path: model/transformer_calculator_6l_trace.pt
+  model_path: model/transformer_calculator.pt
+  trace_model_path: model/transformer_calculator_trace.pt
   show_progress: true
 
 visualization:
