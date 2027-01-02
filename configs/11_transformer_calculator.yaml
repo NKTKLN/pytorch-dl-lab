@@ -6,7 +6,7 @@ data:
   min_number: 10
   max_number: 99
   min_answer_digits: 1
-  with_trace: true
+  mode: rewrite  # direct | trace | rewrite
   train:
     num_leaves: [2, 3, 4, 5, 6]
     count: [20000, 130000, 200000, 300000, 350000]
@@ -27,26 +27,42 @@ model:
   num_decoder_layers: 6
   ffn_dim: 1024
   dropout: 0.0
-  max_length: 256  # BOS + expression + newline + steps + final answer
+  max_length: 256
   use_weight_tying: false
 
 training:
   epochs: 30
   early_stopping:
     patience: 3
-    min_delta: 0.0001
+    min_delta: 0.001  # Require an absolute val_loss decrease greater than 1e-3.
   learning_rate: 0.0003
   weight_decay: 0.01
   warmup_steps: 500
   cosine_decay: true
   grad_clip_norm: 1.0
   label_smoothing: 0.0
-  checkpoint_dir: checkpoints/11_transformer_calculator/current
-  trace_checkpoint_dir: checkpoints/11_transformer_calculator/current_trace
   checkpoint_every: 1
-  model_path: models/calculator/transformer_calculator.pt
-  trace_model_path: models/calculator/transformer_calculator_trace.pt
   show_progress: true
+
+# Each mode inherits the settings above. Early stopping monitors validation loss.
+modes:
+  direct:
+    training:
+      checkpoint_dir: checkpoints/11_transformer_calculator/current
+      model_path: models/calculator/transformer_calculator.pt
+  trace:
+    training:
+      checkpoint_dir: checkpoints/11_transformer_calculator/current_trace
+      model_path: models/calculator/transformer_calculator_trace.pt
+  rewrite:
+    data:
+      batch_size: 128
+    model:
+      max_length: 128
+    training:
+      epochs: 20
+      checkpoint_dir: checkpoints/11_transformer_calculator/current_rewrite
+      model_path: models/calculator/transformer_calculator_rewrite.pt
 
 visualization:
   figures_dir: reports/figures/11_transformer_calculator/current

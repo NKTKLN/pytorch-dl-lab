@@ -1,6 +1,7 @@
 """Training entry point for the Transformer calculator."""
 
 import argparse
+from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
@@ -43,6 +44,24 @@ from dl_roadmap.chapters.calculator import (
 )
 from dl_roadmap.chapters.calculator.dataset import rewrite_pairs
 from dl_roadmap.utils import save_full_model
+
+DEFAULT_CONFIG = "configs/11_transformer_calculator.yaml"
+# Preserve the existing log and figure names.
+VARIANTS = {"direct": "without_trace", "trace": "with_trace", "rewrite": "rewrite"}
+
+
+def config_for_mode(config: dict[str, Any], mode: str | None = None) -> dict[str, Any]:
+    """Apply one mode's overrides without changing the shared configuration."""
+    selected = config["data"]["mode"] if mode is None else mode
+    if selected not in VARIANTS:
+        raise ValueError(f"Unknown calculator mode: {selected!r}")
+
+    resolved = deepcopy(config)
+    overrides = resolved.pop("modes")[selected]
+    for section in ("data", "model", "training"):
+        resolved[section].update(overrides.get(section, {}))
+    resolved["data"]["mode"] = selected
+    return resolved
 
 
 def tokenizer(*, with_trace: bool = True) -> tuple[dict[int, str], dict[str, int]]:
@@ -134,7 +153,7 @@ def _generate_datasets(
 
     Args:
         config: Data section of the experiment config with keys: min_number,
-            max_number, min_answer_digits, with_trace, rewrite, and split mappings
+            max_number, min_answer_digits, mode, and split mappings
             `train`, `val`, `test`, `test_ood`, each holding `num_leaves` and
             `count`.
         seed: Base random seed for expression generation.
@@ -147,9 +166,7 @@ def _generate_datasets(
     min_number = config.get("min_number", 10)
     max_number = config.get("max_number", 99)
     min_answer_digits = config.get("min_answer_digits", 3)
-    with_trace = bool(config.get("with_trace", False))
-    if with_trace and config.get("rewrite"):
-        raise ValueError("Choose either full traces or individual rewrites")
+    with_trace = config["mode"] == "trace"
     _, stoi = tokenizer(with_trace=with_trace)
 
     def sample(split: str, split_seed: int) -> pd.DataFrame:
@@ -183,7 +200,7 @@ def _generate_datasets(
     ood_df = ood_df[~ood_df["expression"].isin(seen)].drop_duplicates("expression")
 
     # Split first so intermediate states cannot change the held-out prompts.
-    if config.get("rewrite"):
+    if config["mode"] == "rewrite":
         del seen
         train_df = rewrite_pairs(train_df)
         val_df = rewrite_pairs(val_df)
@@ -228,9 +245,8 @@ def _run_training(  # noqa: PLR0913
         training_config: Training section of the experiment config with keys:
             epochs, early_stopping, learning_rate, weight_decay, warmup_steps,
             cosine_decay, grad_clip_norm, label_smoothing, checkpoint_dir,
-            checkpoint_every, model_path, trace_model_path, trace_checkpoint_dir,
-            show_progress.
-        data_config: Data section with batch_size and with_trace.
+            checkpoint_every, model_path, show_progress.
+        data_config: Data section with batch_size.
         seed: Shared seed for distributed shuffling.
 
     Returns:
@@ -323,16 +339,8 @@ def _run_training(  # noqa: PLR0913
         progress=TqdmProgress() if show_progress else NullProgress(),
     )
 
-    with_trace = bool(data_config.get("with_trace", False))
-    checkpoint_key = "trace_checkpoint_dir" if with_trace else "checkpoint_dir"
-    checkpoint_dir = training_config.get(checkpoint_key, "")
-    model_path = (
-        training_config["trace_model_path"]
-        if with_trace
-        else training_config.get(
-            "model_path", "models/calculator/transformer_calculator.pt"
-        )
-    )
+    checkpoint_dir = training_config.get("checkpoint_dir", "")
+    model_path = training_config["model_path"]
     stopping_config = training_config.get("early_stopping")
     early_stopping = (
         ValLossEarlyStopping(
@@ -394,23 +402,23 @@ def _save_plots(
     logger.info(f"Saved training plot: {figure_path}")
 
 
-def main(config_path: str = "configs/11_transformer_calculator.yaml") -> None:
-    """Load config, configure logging, and run calculator training."""
-    config_loader = LoadConfig(config_path)
-    config = config_loader.config
-
+def main(config_path: str = DEFAULT_CONFIG, mode: str | None = None) -> None:
+    """Train the mode selected in YAML or overridden on the command line."""
+    config = config_for_mode(LoadConfig(config_path).config, mode)
     seed = int(config.get("seed", 42))
-    data_config = config.get("data", {})
-
-    variant = "with_trace" if data_config.get("with_trace") else "without_trace"
-    if data_config.get("rewrite"):
-        variant = "rewrite"
+    data_config = config["data"]
+    variant = VARIANTS[data_config["mode"]]
     logging_config = config.get("logging", {}).copy()
     if logging_config.get("log_path"):
         logging_config["log_path"] = logging_config["log_path"].format(variant=variant)
     setup_logger(LoggerConfig(**logging_config))
 
     with distributed(DistributedConfig(strategy="auto")) as run:
+        if run.is_main:
+            logger.info(
+                f"Calculator mode={data_config['mode']}, "
+                f"weights={config['training']['model_path']}"
+            )
         seed_everything(seed)
 
         train_dataset, val_dataset, _, _ = _generate_datasets(data_config, seed, run)
@@ -434,5 +442,7 @@ def main(config_path: str = "configs/11_transformer_calculator.yaml") -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", default="configs/11_transformer_calculator.yaml")
-    main(parser.parse_args().config)
+    parser.add_argument("--config", default=DEFAULT_CONFIG)
+    parser.add_argument("--mode", choices=tuple(VARIANTS), help="Override data.mode")
+    args = parser.parse_args()
+    main(args.config, args.mode)

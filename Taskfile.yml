@@ -156,11 +156,11 @@ tasks:
     env:
       PYTHONPATH: src
     cmds:
-      - uv run python -m dl_roadmap.chapters.calculator.train
+      - uv run python -m dl_roadmap.chapters.calculator.train {{.CLI_ARGS}}
 
   train:calculator:rewrite:
     desc: Train the calculator to rewrite one operation at a time
     env:
       PYTHONPATH: src
     cmds:
-      - uv run python -m dl_roadmap.chapters.calculator.train --config configs/11_transformer_calculator_rewrite.yaml
+      - uv run python -m dl_roadmap.chapters.calculator.train --mode rewrite

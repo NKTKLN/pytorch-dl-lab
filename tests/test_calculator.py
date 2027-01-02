@@ -1,6 +1,9 @@
+from pathlib import Path
 from unittest.mock import patch
 
+import pytest
 import torch
+import yaml
 
 from dl_roadmap.chapters.calculator import (
     ExpressionDataset,
@@ -8,7 +11,11 @@ from dl_roadmap.chapters.calculator import (
     TransformerCalculator,
     generate_expressions,
 )
-from dl_roadmap.chapters.calculator.train import tokenizer
+from dl_roadmap.chapters.calculator.train import (
+    DEFAULT_CONFIG,
+    config_for_mode,
+    tokenizer,
+)
 
 
 def test_trace_keeps_answers_and_supervises_only_the_suffix() -> None:
@@ -46,3 +53,25 @@ def test_calculate_returns_only_the_final_line_of_a_long_trace() -> None:
     with patch.object(model, "generate", return_value=generated) as generate:
         assert model.calculate(prompt) == "-300"
         assert generate.call_args.kwargs["max_new_tokens"] >= len(trace) + 1
+
+
+def test_calculator_modes_share_early_stopping_and_isolate_weights() -> None:
+    config = yaml.safe_load(Path(DEFAULT_CONFIG).read_text())
+    direct = config_for_mode(config, "direct")
+    trace = config_for_mode(config, "trace")
+    rewrite = config_for_mode(config, "rewrite")
+    profiles = [direct, trace, rewrite]
+
+    assert len({p["training"]["model_path"] for p in profiles}) == 3
+    assert len({p["training"]["checkpoint_dir"] for p in profiles}) == 3
+    for profile in profiles:
+        assert (
+            profile["training"]["early_stopping"]
+            == config["training"]["early_stopping"]
+        )
+        assert profile["data"]["train"] == config["data"]["train"]
+    assert config_for_mode(config)["data"]["mode"] == config["data"]["mode"]
+    rewrite["training"]["early_stopping"]["patience"] = 99
+    assert direct["training"]["early_stopping"]["patience"] != 99
+    with pytest.raises(ValueError, match="Unknown calculator mode"):
+        config_for_mode(config, "invalid")
