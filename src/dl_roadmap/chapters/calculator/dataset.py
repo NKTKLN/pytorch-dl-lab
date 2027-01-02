@@ -55,13 +55,59 @@ class Node:
     def evaluate(self) -> int:
         """Evaluate the expression recursively using integer arithmetic."""
         if self.is_leaf:
-            if self.number is None:
-                raise ValueError("Leaf node is missing its number")
-            return self.number
+            return self._leaf_number()
 
         left = self._child(self.left).evaluate()
         right = self._child(self.right).evaluate()
 
+        return self._apply_operator(left, right)
+
+    def evaluate_steps(self, steps: list[str]) -> int:
+        """Evaluate the expression and append each operation to `steps`.
+
+        Steps are recorded in post-order, so both operands are already
+        evaluated when their operation is appended. Negative operands are
+        wrapped in parentheses to keep each step unambiguous.
+
+        Args:
+            steps: Mutable list that receives one ``left op right=result``
+                string per internal node.
+
+        Returns:
+            The integer value of the expression.
+
+        Raises:
+            ValueError: If a leaf lacks its number or an operator is unsupported.
+        """
+        if self.is_leaf:
+            return self._leaf_number()
+
+        left = self._child(self.left).evaluate_steps(steps)
+        right = self._child(self.right).evaluate_steps(steps)
+        result = self._apply_operator(left, right)
+
+        steps.append(
+            f"{self._format_operand(left)}{self.operator}"
+            f"{self._format_operand(right)}={result}"
+        )
+
+        return result
+
+    def trace(self) -> str:
+        """Return evaluation steps followed by the final answer.
+
+        Returns:
+            Newline-joined steps from `evaluate_steps`, with the final answer
+            appended as a separate last line.
+        """
+        steps: list[str] = []
+        answer = self.evaluate_steps(steps)
+        steps.append(str(answer))
+
+        return "\n".join(steps)
+
+    def _apply_operator(self, left: int, right: int) -> int:
+        """Apply this node's operator to already evaluated operands."""
         match self.operator:
             case "+":
                 return left + right
@@ -71,6 +117,17 @@ class Node:
                 return left * right
             case _:
                 raise ValueError(f"Unsupported operator: {self.operator!r}")
+
+    def _leaf_number(self) -> int:
+        """Return the leaf value, rejecting a leaf without a number."""
+        if self.number is None:
+            raise ValueError("Leaf node is missing its number")
+        return self.number
+
+    @staticmethod
+    def _format_operand(value: int) -> str:
+        """Wrap negative operands in parentheses for readable steps."""
+        return f"({value})" if value < 0 else str(value)
 
     @staticmethod
     def _child(node: Node | None) -> Node:
@@ -140,6 +197,8 @@ def generate_expressions(
     count: int | list[int],
     num_leaves: int | list[int],
     generator: ExpressionGenerator | None = None,
+    *,
+    with_trace: bool = False,
 ) -> pd.DataFrame:
     """Generate expressions together with their string answers and AST roots.
 
@@ -149,10 +208,13 @@ def generate_expressions(
             value for all expressions or as a list aligned with `count`.
         generator: Expression generator to draw from; a fresh default
             generator is created when omitted.
+        with_trace: Whether to add a ``trace`` column with newline-separated
+            evaluation steps followed by the final answer on its own line.
 
     Returns:
         DataFrame with columns ``expression`` (prompt ending in ``=``),
-        ``answer`` (the result as a string), and ``root`` (the root `Node`).
+        ``answer`` (the result as a string), ``root`` (the root `Node`), and,
+        when `with_trace` is True, ``trace``.
 
     Raises:
         ValueError: If `count` and `num_leaves` are lists of differing lengths.
@@ -171,14 +233,30 @@ def generate_expressions(
 
     expressions: list[str] = []
     answers: list[str] = []
+    traces: list[str] = []
     roots: list[Node] = []
 
     for amount, leaves in zip(count, num_leaves, strict=True):
         for _ in range(amount):
             expression = generator.generate(leaves)
             expressions.append(str(expression))
-            answers.append(str(expression.evaluate()))
+            if with_trace:
+                trace = expression.trace()
+                traces.append(trace)
+                answers.append(trace.rsplit("\n", 1)[-1])
+            else:
+                answers.append(str(expression.evaluate()))
             roots.append(expression)
+
+    if with_trace:
+        return pd.DataFrame(
+            {
+                "expression": expressions,
+                "answer": answers,
+                "trace": traces,
+                "root": roots,
+            }
+        )
 
     return pd.DataFrame({"expression": expressions, "answer": answers, "root": roots})
 
@@ -201,6 +279,7 @@ class ExpressionDataset(Dataset[ExpressionBatch]):
 
         self._pad_id = stoi["<PAD>"]
         self._unk_id = stoi.get("<UNK>", -1)
+        self._has_trace = "trace" in self.df.columns
 
     def __len__(self) -> int:
         """Return the number of expression-answer pairs in the dataset."""
@@ -209,11 +288,13 @@ class ExpressionDataset(Dataset[ExpressionBatch]):
     def __getitem__(self, idx: int) -> ExpressionBatch:
         """Return causal-LM inputs and targets for one pair.
 
-        The full sequence is ``<BOS> + expression + answer + <EOS>``.
-        Inputs are the sequence without its last token, while targets are
-        shifted by one position. Target positions that predict expression
-        tokens are replaced with ``<PAD>`` so the loss only scores the answer
-        and the trailing ``<EOS>``.
+        Without a trace column the full sequence is
+        ``<BOS> + expression + answer + <EOS>``. With a trace column it is
+        ``<BOS> + expression + newline + trace + <EOS>``. Inputs are the
+        sequence without its last token, while targets are shifted by one
+        position. Target positions that predict expression tokens are replaced
+        with ``<PAD>`` so the loss only scores the answer (or trace) and the
+        trailing ``<EOS>``.
 
         Args:
             idx: Index of the pair in the dataset.
@@ -222,13 +303,14 @@ class ExpressionDataset(Dataset[ExpressionBatch]):
             Tuple of equally long input and target token id tensors.
         """
         row = self.df.iloc[idx]
-        expression_text, answer_text = row["expression"], row["answer"]
+        expression_chars = list(row["expression"])
 
-        expression_chars = list(expression_text)
+        suffix = ["\n", *list(row["trace"])] if self._has_trace else list(row["answer"])
+
         sentence_chars = [
             "<BOS>",
             *expression_chars,
-            *list(answer_text),
+            *suffix,
             "<EOS>",
         ]
         token_ids = [self.stoi.get(ch, self._unk_id) for ch in sentence_chars]

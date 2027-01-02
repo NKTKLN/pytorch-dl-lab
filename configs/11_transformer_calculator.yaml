@@ -6,6 +6,7 @@ data:
   min_number: 10
   max_number: 99
   min_answer_digits: 1
+  with_trace: true
   train:
     num_leaves: [2, 3, 4]
     count: [20000, 380000, 600000]
@@ -26,7 +27,7 @@ model:
   num_decoder_layers: 6
   ffn_dim: 1024
   dropout: 0.0
-  max_length: 64
+  max_length: 160  # BOS + expression + newline + steps + final answer
   use_weight_tying: false
 
 training:
@@ -38,15 +39,17 @@ training:
   grad_clip_norm: 1.0
   label_smoothing: 0.0
   checkpoint_dir: checkpoints/11_transformer_calculator_6l
+  trace_checkpoint_dir: checkpoints/11_transformer_calculator_6l_trace
   checkpoint_every: 1
   model_path: model/transformer_calculator_6l.pt
+  trace_model_path: model/transformer_calculator_6l_trace.pt
   show_progress: true
 
 visualization:
-  figures_dir: reports/figures
+  figures_dir: reports/figures/11_transformer_calculator
   show_fig: false
 
 logging:
   disable_logging: false
   log_level: INFO
-  log_path: logs/11_transformer_calculator/train.log
+  log_path: logs/11_transformer_calculator/{variant}.log

@@ -154,15 +154,16 @@ class TransformerCalculator(nn.Module):
 
         return generated
 
-    def calculate(self, expression: str, max_new_tokens: int = 16) -> str:
+    def calculate(self, expression: str, max_new_tokens: int | None = None) -> str:
         """Computes the answer to an expression prompt ending with ``=``.
 
         Args:
             expression: Arithmetic expression string, for example ``"23+45="``.
-            max_new_tokens: Maximum number of answer tokens to generate.
+            max_new_tokens: Maximum tokens including steps and EOS. Defaults to
+                the remaining context for trace models and 16 otherwise.
 
         Returns:
-            The generated answer decoded up to ``<EOS>``.
+            The last generated line, excluding intermediate steps.
         """
         bos_id = self.stoi["<BOS>"]
         eos_id = self.stoi["<EOS>"]
@@ -173,7 +174,12 @@ class TransformerCalculator(nn.Module):
             device=self.embedding.weight.device,
         )
 
-        generated = self.generate(prompt, max_new_tokens=max_new_tokens)
+        available = self.positional_encoding.pe_matrix.size(1) - len(prompt_ids) + 1
+        if available < 1:
+            raise ValueError("Expression exceeds the model context length")
+        if max_new_tokens is None:
+            max_new_tokens = available if "\n" in self.stoi else 16
+        generated = self.generate(prompt, max_new_tokens=min(max_new_tokens, available))
         answer_ids = generated[0, len(prompt_ids) :].tolist()
 
         itos = {idx: token for token, idx in self.stoi.items()}
@@ -183,4 +189,4 @@ class TransformerCalculator(nn.Module):
                 break
             answer.append(itos[token_id])
 
-        return "".join(answer)
+        return "".join(answer).rsplit("\n", 1)[-1]
