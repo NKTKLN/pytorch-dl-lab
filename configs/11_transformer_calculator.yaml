@@ -8,16 +8,16 @@ data:
   min_answer_digits: 1
   with_trace: true
   train:
-    num_leaves: [2, 3, 4]
-    count: [20000, 380000, 600000]
+    num_leaves: [2, 3, 4, 5, 6]
+    count: [20000, 130000, 200000, 300000, 350000]
   val:
-    num_leaves: 4
+    num_leaves: 6
     count: 5000
   test:
-    num_leaves: 4
+    num_leaves: 6
     count: 5000
   test_ood:
-    num_leaves: 6
+    num_leaves: 8
     count: 2000
   batch_size: 64
 
@@ -27,29 +27,32 @@ model:
   num_decoder_layers: 6
   ffn_dim: 1024
   dropout: 0.0
-  max_length: 160  # BOS + expression + newline + steps + final answer
+  max_length: 256  # BOS + expression + newline + steps + final answer
   use_weight_tying: false
 
 training:
   epochs: 30
+  early_stopping:
+    patience: 3
+    min_delta: 0.0001
   learning_rate: 0.0003
   weight_decay: 0.01
   warmup_steps: 500
   cosine_decay: true
   grad_clip_norm: 1.0
   label_smoothing: 0.0
-  checkpoint_dir: checkpoints/11_transformer_calculator
-  trace_checkpoint_dir: checkpoints/11_transformer_calculator_trace
+  checkpoint_dir: checkpoints/operands_2_to_6/11_transformer_calculator
+  trace_checkpoint_dir: checkpoints/operands_2_to_6/11_transformer_calculator_trace
   checkpoint_every: 1
-  model_path: model/transformer_calculator.pt
-  trace_model_path: model/transformer_calculator_trace.pt
+  model_path: model/operands_2_to_6/transformer_calculator.pt
+  trace_model_path: model/operands_2_to_6/transformer_calculator_trace.pt
   show_progress: true
 
 visualization:
-  figures_dir: reports/figures/11_transformer_calculator
+  figures_dir: reports/figures/11_transformer_calculator/operands_2_to_6
   show_fig: false
 
 logging:
   disable_logging: false
   log_level: INFO
-  log_path: logs/11_transformer_calculator/{variant}.log
+  log_path: logs/11_transformer_calculator/operands_2_to_6/{variant}.log

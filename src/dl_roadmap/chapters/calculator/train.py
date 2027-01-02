@@ -11,6 +11,7 @@ from flint import (
     TorchLRSchedule,
     TqdmProgress,
     Trainer,
+    ValLossEarlyStopping,
     Warmup,
 )
 from flint.distributed import (
@@ -215,9 +216,10 @@ def _run_training(  # noqa: PLR0913
             model_dim, num_heads, num_decoder_layers, ffn_dim, dropout,
             max_length, use_weight_tying.
         training_config: Training section of the experiment config with keys:
-            epochs, learning_rate, weight_decay, warmup_steps, cosine_decay,
-            grad_clip_norm, label_smoothing, checkpoint_dir, checkpoint_every,
-            model_path, trace_model_path, trace_checkpoint_dir, show_progress.
+            epochs, early_stopping, learning_rate, weight_decay, warmup_steps,
+            cosine_decay, grad_clip_norm, label_smoothing, checkpoint_dir,
+            checkpoint_every, model_path, trace_model_path, trace_checkpoint_dir,
+            show_progress.
         data_config: Data section with batch_size and with_trace.
         seed: Shared seed for distributed shuffling.
 
@@ -319,10 +321,21 @@ def _run_training(  # noqa: PLR0913
         if with_trace
         else training_config.get("model_path", "model/transformer_calculator.pt")
     )
+    stopping_config = training_config.get("early_stopping")
+    early_stopping = (
+        ValLossEarlyStopping(
+            patience=int(stopping_config["patience"]),
+            min_delta=float(stopping_config.get("min_delta", 0.0)),
+            restore_best_weights=True,
+        )
+        if stopping_config
+        else None
+    )
     trainer.fit(
         train_loader,
         val_loader,
         schedule=DistributedEpochSchedule(epochs),
+        early_stopping=early_stopping,
         checkpointer=(
             DistributedCheckpointer(
                 checkpoint_dir, int(training_config.get("checkpoint_every", 1))
@@ -333,6 +346,11 @@ def _run_training(  # noqa: PLR0913
     )
     history = trainer.state_store.history
 
+    if run.is_main and early_stopping and early_stopping.best_score is not None:
+        logger.info(
+            f"Restored epoch {early_stopping.best_interval} "
+            f"with val_loss={early_stopping.best_score:.6f}"
+        )
     save_full_model(prepared, model_path, is_main=run.is_main)
 
     return prepared, trainer, history
@@ -394,7 +412,7 @@ def main() -> None:
 
         if run.is_main and history:
             logger.info(
-                f"Final losses: train={history['train_loss'][-1]:.4f}, "
+                f"Last epoch losses: train={history['train_loss'][-1]:.4f}, "
                 f"val={history['val_loss'][-1]:.4f}"
             )
             _save_plots(history, config.get("visualization", {}), variant)
