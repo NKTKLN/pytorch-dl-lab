@@ -116,7 +116,9 @@ def _run_training(  # noqa: PLR0913
         history dict with "train_loss" and "val_loss" per-epoch lists; empty
         if `skip_training` is True, parameter count).
     """
-    model_path = training_config.get("model_path", "model/cnn_fashion_mnist.pt")
+    model_path = training_config.get(
+        "model_path", "models/fashion_cnn/cnn_fashion_mnist.pt"
+    )
     model = CnnFashionMNIST()
     parameters = sum(p.numel() for p in model.parameters())
     if run.is_main:

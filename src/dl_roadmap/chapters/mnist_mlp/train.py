@@ -26,6 +26,7 @@ from torch.utils.data import DataLoader, Dataset
 from torchvision import datasets, transforms
 
 from dl_roadmap.chapters.mnist_mlp.model import MLP_MNIST
+from dl_roadmap.utils import save_full_model
 
 
 def _generate_datasets(
@@ -92,7 +93,7 @@ def _run_training(
         val_dataset: Validation split.
         training_config: Training section of the experiment config with keys:
             epochs, checkpoint_dir, checkpoint_every, learning_rate,
-            show_progress.
+            model_path, show_progress.
         data_config: Data section with batch_size.
         seed: Shared seed for distributed shuffling.
 
@@ -141,6 +142,8 @@ def _run_training(
         ),
     )
     history = trainer.state_store.history
+    model_path = training_config.get("model_path", "models/mnist_mlp/mlp_mnist.pt")
+    save_full_model(prepared, model_path, is_main=run.is_main)
 
     return prepared, trainer, history
 

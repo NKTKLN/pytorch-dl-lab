@@ -11,6 +11,7 @@ training:
   learning_rate: 0.001
   checkpoint_dir: checkpoints/02_mlp_mnist
   checkpoint_every: 1
+  model_path: models/mnist_mlp/mlp_mnist.pt
   show_progress: true
 
 visualization:

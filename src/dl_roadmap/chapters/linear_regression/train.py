@@ -24,6 +24,7 @@ from torch import nn
 from torch.utils.data import TensorDataset
 
 from dl_roadmap.data import make_synthetic_regression_dataset
+from dl_roadmap.utils import save_full_model
 
 
 def _generate_datasets(
@@ -83,7 +84,7 @@ def _run_training(  # noqa: PLR0913
         n_features: Number of input features; determines the model input size.
         training_config: Training section of the experiment config with keys:
             epochs, checkpoint_dir, checkpoint_every, learning_rate,
-            show_progress.
+            model_path, show_progress.
         data_config: Data section with batch_size.
         seed: Shared seed for distributed shuffling.
 
@@ -131,6 +132,10 @@ def _run_training(  # noqa: PLR0913
         ),
     )
     history = trainer.state_store.history
+    model_path = training_config.get(
+        "model_path", "models/linear_regression/linear_regression.pt"
+    )
+    save_full_model(prepared, model_path, is_main=run.is_main)
 
     plan = run.plan_for(prepared)
     if run.is_main and (plan is None or plan.mode in {"single", "ddp"}):
