@@ -41,18 +41,18 @@ training:
   cosine_decay: true
   grad_clip_norm: 1.0
   label_smoothing: 0.0
-  checkpoint_dir: checkpoints/operands_2_to_6/11_transformer_calculator
-  trace_checkpoint_dir: checkpoints/operands_2_to_6/11_transformer_calculator_trace
+  checkpoint_dir: checkpoints/11_transformer_calculator/current
+  trace_checkpoint_dir: checkpoints/11_transformer_calculator/current_trace
   checkpoint_every: 1
-  model_path: model/operands_2_to_6/transformer_calculator.pt
-  trace_model_path: model/operands_2_to_6/transformer_calculator_trace.pt
+  model_path: models/calculator/transformer_calculator.pt
+  trace_model_path: models/calculator/transformer_calculator_trace.pt
   show_progress: true
 
 visualization:
-  figures_dir: reports/figures/11_transformer_calculator/operands_2_to_6
+  figures_dir: reports/figures/11_transformer_calculator/current
   show_fig: false
 
 logging:
   disable_logging: false
   log_level: INFO
-  log_path: logs/11_transformer_calculator/operands_2_to_6/{variant}.log
+  log_path: logs/11_transformer_calculator/current/{variant}.log

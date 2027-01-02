@@ -1,5 +1,6 @@
 """Training entry point for the Transformer calculator."""
 
+import argparse
 from pathlib import Path
 from typing import Any
 
@@ -40,6 +41,7 @@ from dl_roadmap.chapters.calculator import (
     generate_expressions,
     make_collate_fn,
 )
+from dl_roadmap.chapters.calculator.dataset import rewrite_pairs
 from dl_roadmap.utils import save_full_model
 
 
@@ -132,7 +134,7 @@ def _generate_datasets(
 
     Args:
         config: Data section of the experiment config with keys: min_number,
-            max_number, min_answer_digits, with_trace, and split mappings
+            max_number, min_answer_digits, with_trace, rewrite, and split mappings
             `train`, `val`, `test`, `test_ood`, each holding `num_leaves` and
             `count`.
         seed: Base random seed for expression generation.
@@ -146,6 +148,8 @@ def _generate_datasets(
     max_number = config.get("max_number", 99)
     min_answer_digits = config.get("min_answer_digits", 3)
     with_trace = bool(config.get("with_trace", False))
+    if with_trace and config.get("rewrite"):
+        raise ValueError("Choose either full traces or individual rewrites")
     _, stoi = tokenizer(with_trace=with_trace)
 
     def sample(split: str, split_seed: int) -> pd.DataFrame:
@@ -177,6 +181,12 @@ def _generate_datasets(
 
     ood_df = sample("test_ood", seed + 3)
     ood_df = ood_df[~ood_df["expression"].isin(seen)].drop_duplicates("expression")
+
+    # Split first so intermediate states cannot change the held-out prompts.
+    if config.get("rewrite"):
+        del seen
+        train_df = rewrite_pairs(train_df)
+        val_df = rewrite_pairs(val_df)
 
     datasets = (
         ExpressionDataset(train_df, stoi),
@@ -319,7 +329,9 @@ def _run_training(  # noqa: PLR0913
     model_path = (
         training_config["trace_model_path"]
         if with_trace
-        else training_config.get("model_path", "model/transformer_calculator.pt")
+        else training_config.get(
+            "model_path", "models/calculator/transformer_calculator.pt"
+        )
     )
     stopping_config = training_config.get("early_stopping")
     early_stopping = (
@@ -382,15 +394,17 @@ def _save_plots(
     logger.info(f"Saved training plot: {figure_path}")
 
 
-def main() -> None:
+def main(config_path: str = "configs/11_transformer_calculator.yaml") -> None:
     """Load config, configure logging, and run calculator training."""
-    config_loader = LoadConfig("configs/11_transformer_calculator.yaml")
+    config_loader = LoadConfig(config_path)
     config = config_loader.config
 
     seed = int(config.get("seed", 42))
     data_config = config.get("data", {})
 
     variant = "with_trace" if data_config.get("with_trace") else "without_trace"
+    if data_config.get("rewrite"):
+        variant = "rewrite"
     logging_config = config.get("logging", {}).copy()
     if logging_config.get("log_path"):
         logging_config["log_path"] = logging_config["log_path"].format(variant=variant)
@@ -419,4 +433,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", default="configs/11_transformer_calculator.yaml")
+    main(parser.parse_args().config)

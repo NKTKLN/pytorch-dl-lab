@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+import ast
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from random import Random
 
@@ -33,7 +34,7 @@ class Node:
         if self.is_leaf:
             if self.number is None:
                 raise ValueError("Leaf node is missing its number")
-            return str(self.number)
+            return self._format_operand(self.number)
 
         left_node = self._child(self.left)
         right_node = self._child(self.right)
@@ -135,6 +136,69 @@ class Node:
         if node is None:
             raise ValueError("Operator node is missing a child")
         return node
+
+
+def _parse_training_tree(node: ast.expr) -> Node:
+    """Recover precedence from the visible prompt, independent of its hidden tree."""
+    if isinstance(node, ast.Constant) and isinstance(node.value, int):
+        return Node(is_leaf=True, number=node.value)
+    if (
+        isinstance(node, ast.UnaryOp)
+        and isinstance(node.op, ast.USub)
+        and isinstance(node.operand, ast.Constant)
+        and isinstance(node.operand.value, int)
+    ):
+        return Node(is_leaf=True, number=-node.operand.value)
+    if isinstance(node, ast.BinOp):
+        symbol = {ast.Add: "+", ast.Sub: "-", ast.Mult: "*"}.get(type(node.op))
+        if symbol:
+            return Node(
+                is_leaf=False,
+                operator=symbol,
+                left=_parse_training_tree(node.left),
+                right=_parse_training_tree(node.right),
+            )
+    raise ValueError("Expected integer operands and binary +, - or *")
+
+
+def rewrite_steps(expression: str) -> Iterator[str]:
+    """Build training labels by collapsing one operation per step.
+
+    Parse only the printed expression. For example, both trees behind
+    ``10+20+30=`` yield ``30+30=`` followed by ``60``. Inference never calls
+    this function.
+    """
+    root = _parse_training_tree(
+        ast.parse(expression.removesuffix("="), mode="eval").body
+    )
+
+    def reduce_node(node: Node) -> Iterator[str]:
+        if node.is_leaf:
+            return
+        if node.left is None or node.right is None:
+            raise ValueError("Missing operand")
+        yield from reduce_node(node.left)
+        yield from reduce_node(node.right)
+        node.number = node.evaluate()
+        node.is_leaf = True
+        node.operator = None
+        node.left = node.right = None
+        yield str(node.number) if node is root else str(root)
+
+    yield from reduce_node(root)
+
+
+def rewrite_pairs(frame: pd.DataFrame) -> pd.DataFrame:
+    """Expand each expression into independent next-state training examples."""
+    prompts: list[str] = []
+    targets: list[str] = []
+    for expression in frame["expression"]:
+        prompt = expression
+        for target in rewrite_steps(expression):
+            prompts.append(prompt)
+            targets.append(target)
+            prompt = target
+    return pd.DataFrame({"expression": prompts, "answer": targets})
 
 
 class ExpressionGenerator:

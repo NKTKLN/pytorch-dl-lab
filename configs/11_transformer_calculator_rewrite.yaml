@@ -1,0 +1,56 @@
+experiment_name: 11_transformer_calculator_rewrite
+
+seed: 42
+
+data:
+  min_number: 10
+  max_number: 99
+  min_answer_digits: 1
+  rewrite: true
+  train:
+    num_leaves: [2, 3, 4, 5, 6]
+    count: [20000, 130000, 200000, 300000, 350000]
+  val:
+    num_leaves: 6
+    count: 5000
+  test:
+    num_leaves: 6
+    count: 5000
+  test_ood:
+    num_leaves: 8
+    count: 2000
+  batch_size: 128
+
+model:
+  model_dim: 256
+  num_heads: 8
+  num_decoder_layers: 6
+  ffn_dim: 1024
+  dropout: 0.0
+  max_length: 128  # BOS + current expression + one rewritten expression
+  use_weight_tying: false
+
+training:
+  epochs: 20
+  early_stopping:
+    patience: 3
+    min_delta: 0.0001
+  learning_rate: 0.0003
+  weight_decay: 0.01
+  warmup_steps: 500
+  cosine_decay: true
+  grad_clip_norm: 1.0
+  label_smoothing: 0.0
+  checkpoint_dir: checkpoints/11_transformer_calculator/current_rewrite
+  checkpoint_every: 1
+  model_path: models/calculator/transformer_calculator_rewrite.pt
+  show_progress: true
+
+visualization:
+  figures_dir: reports/figures/11_transformer_calculator/current
+  show_fig: false
+
+logging:
+  disable_logging: false
+  log_level: INFO
+  log_path: logs/11_transformer_calculator/current/{variant}.log
